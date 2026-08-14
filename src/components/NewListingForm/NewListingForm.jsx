@@ -1,6 +1,6 @@
-// v2.1.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code
+// v2.2.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { OFFERED, WANTED, createListing } from '../../services/listings.js'
 import { readableError } from '../../lib/supabase.js'
@@ -22,6 +22,19 @@ export default function NewListingForm({ kind, prefill, lockMentee = false, onDo
   }))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
+  const phoneRef = useRef(null)
+
+  // Llegando por "Compartir contacto" el Mentee ya viene escrito y lo único
+  // que falta es el teléfono: el cursor arranca ahí y no hay que buscarlo.
+  //
+  // Va en un rAF porque <dialog>.showModal() se lleva el foco al primer
+  // control enfocable, y el efecto del Modal corre DESPUÉS que el de este
+  // hijo. Esperar al siguiente cuadro deja que lo mueva y luego lo trae.
+  useEffect(() => {
+    if (kind !== OFFERED || !lockMentee) return undefined
+    const frame = requestAnimationFrame(() => phoneRef.current?.focus())
+    return () => cancelAnimationFrame(frame)
+  }, [kind, lockMentee])
 
   const set = (key) => (event) => setForm((prev) => ({ ...prev, [key]: event.target.value }))
   const setPhone = (event) => setForm((prev) => ({ ...prev, phone: toPhoneDigits(event.target.value) }))
@@ -66,7 +79,7 @@ export default function NewListingForm({ kind, prefill, lockMentee = false, onDo
           id="mentee-id"
           value={form.menteeUniId}
           onChange={set('menteeUniId')}
-          placeholder="A01739410"
+          placeholder="A01803567"
           autoCapitalize="characters"
           autoComplete="off"
           spellCheck="false"
@@ -93,7 +106,6 @@ export default function NewListingForm({ kind, prefill, lockMentee = false, onDo
         value={form.community}
         onChange={(value) => setForm((prev) => ({ ...prev, community: value }))}
         label="Comunidad del Mentee"
-        note="Opcional. Solo pinta su chip, no cambia el cruce."
       />
 
       {kind === OFFERED && (
@@ -101,16 +113,16 @@ export default function NewListingForm({ kind, prefill, lockMentee = false, onDo
           <label htmlFor="mentee-phone">Teléfono del Mentee</label>
           <input
             id="mentee-phone"
+            ref={phoneRef}
             type="tel"
             value={form.phone}
             onChange={setPhone}
-            placeholder="5512345678"
+            placeholder="2229386771"
             inputMode="numeric"
             autoComplete="off"
             maxLength={PHONE_LENGTH}
             required
           />
-          <span className="field-note">10 dígitos, sin espacios ni lada de país.</span>
         </div>
       )}
 

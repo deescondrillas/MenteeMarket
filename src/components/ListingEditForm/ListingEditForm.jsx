@@ -1,4 +1,4 @@
-// v1.1.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code
+// v1.2.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code
 
 import { useState } from 'react'
 import { FaRegTrashCan } from 'react-icons/fa6'
@@ -10,11 +10,17 @@ import CommunitySelect from '../CommunitySelect/CommunitySelect.jsx'
 import './ListingEditForm.css'
 
 export default function ListingEditForm({ listingId, kind, uniId, name, community, phone, onDone, onDelete }) {
-  const [form, setForm] = useState(() => ({
-    name: name ?? '',
+  // Lo que ya estaba guardado. Sirve dos veces: es el estado inicial del
+  // formulario y la vara contra la que se mide si de verdad cambió algo.
+  // El formulario se remonta con key={listingId}, así que esto no se queda
+  // viejo cuando el Peer abre otra publicación.
+  const original = {
+    name: (name ?? '').trim(),
     community: community ?? '',
     phone: fromStoredPhone(phone),
-  }))
+  }
+
+  const [form, setForm] = useState(original)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)
 
@@ -43,21 +49,20 @@ export default function ListingEditForm({ listingId, kind, uniId, name, communit
   const ready = form.name.trim().length > 1
     && (kind !== OFFERED || isPhoneComplete(form.phone))
 
+  // Sin cambios no hay nada que guardar: el botón se apaga en vez de mandar
+  // un RPC que reescribiría los mismos datos y borraría los reportes.
+  const changed = form.name.trim() !== original.name
+    || form.community !== original.community
+    || form.phone !== original.phone
+
   return (
     <form className="listing-form" onSubmit={handleSubmit}>
-      <p className="hint">
-        Corrige los datos de tu publicación. El nombre y la comunidad del
-        Mentee se corrigen para todos los Peers.
-      </p>
 
       {error && <p className="form-error">{error}</p>}
 
       <div className="field">
         <label htmlFor="edit-mentee-id">Matrícula del Mentee</label>
         <input id="edit-mentee-id" value={uniId} disabled/>
-        <span className="field-note">
-          No se puede cambiar. Si está equivocada, elimina la publicación y vuelve a hacerla.
-        </span>
       </div>
 
       <div className="field">
@@ -77,7 +82,7 @@ export default function ListingEditForm({ listingId, kind, uniId, name, communit
         value={form.community}
         onChange={(value) => setForm((prev) => ({ ...prev, community: value }))}
         label="Comunidad del Mentee"
-        note="Opcional. Solo pinta su chip, no cambia el cruce."
+        note="Para cambiar matrícula, elimina y crea una nueva publicación"
       />
 
       {kind === OFFERED && (
@@ -94,11 +99,10 @@ export default function ListingEditForm({ listingId, kind, uniId, name, communit
             maxLength={PHONE_LENGTH}
             required
           />
-          <span className="field-note">10 dígitos, sin espacios ni lada de país.</span>
         </div>
       )}
 
-      <button className="btn btn-primary" type="submit" disabled={busy || !ready}>
+      <button className="btn btn-primary" type="submit" disabled={busy || !ready || !changed}>
         {busy ? 'Guardando...' : 'Guardar cambios'}
       </button>
 

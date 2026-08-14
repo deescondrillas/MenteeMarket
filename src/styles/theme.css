@@ -1,13 +1,13 @@
-/* v3.1.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code */
+/* v3.4.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code */
 
 /* Tokens propios de MenteeMarket, encima de los de index.css.
    --matched  : un chip cruzado, en las dos columnas del market.
    --resolved : un chip de "Mis mentees" que ya trae teléfono (el azul).
    --danger   : rechazar una oferta equivocada. */
 :root {
-  --resolved-border: rgba(93, 173, 255, 0.5);
-  --resolved-bg: rgba(93, 173, 255, 0.1);
-  --resolved: #5DADFF;
+  --resolved-border: rgba(55, 55, 55, 0.5);
+  --resolved-bg: rgba(55, 55, 55, 0.1);
+  --resolved: #8D8D98;
 
   --matched-border: rgba(59, 194, 137, 0.5);
   --matched-bg: rgba(59, 194, 137, 0.1);
@@ -153,6 +153,53 @@
 }
 .btn-small-danger:hover { border-color: var(--danger); }
 
+/* El mismo botón chico, cuadrado y sin texto: va en una esquina, donde una
+   palabra no cabe. Lo que decía la etiqueta vive en title y aria-label, así
+   que el ratón y el lector de pantalla siguen enterándose. */
+.icon-btn {
+  transition: border-color var(--dur-sm), background var(--dur-sm), color var(--dur-sm);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--r-sm);
+  background: var(--accent-bg);
+  color: var(--accent);
+  place-items: center;
+  display: grid;
+  flex-shrink: 0;
+  cursor: pointer;
+  height: 28px;
+  width: 28px;
+}
+.icon-btn:hover { border-color: var(--accent); }
+
+.icon-btn-danger {
+  border-color: rgba(255, 138, 138, 0.35);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.icon-btn-danger:hover { border-color: var(--danger); }
+
+/* Los botones que hablan de un Mentee — el ojo de "ver los datos" y el lápiz
+   de editar — se pintan de SU comunidad, no del acento de la app, que es la
+   del Peer que está mirando. Sin --c se quedan en el acento, que es lo que ya
+   hace .icon-btn: por eso la variante solo se sirve bajo .has-community y no
+   necesita fallback. El rojo de reportar se queda rojo: es una alarma, y una
+   alarma del color de la casa no se lee como alarma. */
+.has-community .icon-btn-community {
+  border-color: color-mix(in oklab, var(--c) 34%, transparent);
+  background: color-mix(in oklab, var(--c) 14%, transparent);
+  color: color-mix(in oklab, var(--c) 56%, white);
+}
+.has-community .icon-btn-community:hover {
+  border-color: color-mix(in oklab, var(--c) 66%, transparent);
+}
+
+/* Ya reportado: el botón se queda a la vista, apagado, para que se note que
+   el aviso ya salió y no haya que intentarlo de nuevo. */
+.icon-btn:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
 .btn-row {
   flex-direction: column;
   display: flex;
@@ -198,11 +245,19 @@
   outline: none;
 }
 
+/* Un campo bloqueado ya trae el dato del Mentee, y ese dato es real: se lee
+   con la tinta de siempre, como si el Peer lo hubiera escrito. Lo que dice
+   que no se puede tocar es el relleno apagado, no el texto en gris — en gris
+   se confundía con el ejemplo del campo de teléfono, que es lo único de esta
+   forma que de verdad está vacío. */
 .field input:disabled,
 .field select:disabled {
-  color: var(--text-muted);
   background: rgba(255, 255, 255, 0.03);
+  color: var(--text);
 }
+
+/* Y el ejemplo se apaga de más, para que no haya duda de cuál de los dos es. */
+.field input::placeholder { color: var(--text-muted); opacity: 0.5; }
 
 .field-note { color: var(--text-muted); font-size: 12px; }
 

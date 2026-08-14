@@ -43,8 +43,9 @@ Son cuatro pasos: Google, Supabase, la base de datos y el deploy. Toma unos
 
 ## 3. Base de datos
 
-En **SQL Editor**, corre los cuatro archivos de `supabase/migrations/` **en
-orden**, uno por uno:
+En **SQL Editor**, corre **todos** los archivos de `supabase/migrations/`
+**en orden**, uno por uno. Si falta uno, la app compila igual pero la parte
+que depende de ese archivo falla en pantalla con "Algo salió mal":
 
 | Archivo | Que deja instalado |
 |---|---|
@@ -52,6 +53,8 @@ orden**, uno por uno:
 | `0002_rls.sql` | `is_tec()`, alta automática del Peer, RLS y permisos |
 | `0003_matching.sql` | Cruce automático y los RPC de publicar / cerrar / rechazar |
 | `0004_views.sql` | Las tres vistas que lee la app |
+| `0005_community.sql` | Comunidad en Peers y Mentees, y `create_listing` con comunidad |
+| `0006_listing_edit_flag.sql` | Los RPC de editar / eliminar / reportar y los reportes |
 
 Con el CLI de Supabase es un solo comando:
 
@@ -69,9 +72,24 @@ select tablename, rowsecurity from pg_tables
  where schemaname = 'public' order by tablename;
 ```
 
-Las cinco tablas (`listings`, `matches`, `mentees`, `notifications`,
-`peers`) deben traer `rowsecurity = true`. Si alguna sale en `false`, algo
+Las seis tablas (`listing_flags`, `listings`, `matches`, `mentees`,
+`notifications`, `peers`) deben traer `rowsecurity = true`. Si alguna sale en `false`, algo
 fallo y hay que volver a correr `0002_rls.sql`.
+
+Y que estén los RPC que usa la app:
+
+```sql
+select proname from pg_proc
+ where pronamespace = 'public'::regnamespace
+   and proname in ('create_listing', 'close_match', 'reject_match',
+                   'set_my_phone', 'set_my_community',
+                   'update_listing', 'delete_listing', 'flag_listing')
+ order by proname;
+```
+
+Deben salir los ocho. Si faltan `update_listing`, `delete_listing` o
+`flag_listing`, es que no se corrió `0006_listing_edit_flag.sql`: editar o
+eliminar una publicación va a fallar con "Algo salió mal".
 
 ### Realtime
 

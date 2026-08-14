@@ -1,6 +1,7 @@
-// v2.1.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code
+// v2.4.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code
 
 import { useMemo, useState } from 'react'
+import { FaRegEye } from 'react-icons/fa'
 import { FiEdit3 } from 'react-icons/fi'
 import { MdAdd } from 'react-icons/md'
 import { PiSealWarningBold } from 'react-icons/pi'
@@ -29,9 +30,11 @@ function toneFor(item) {
   return item.is_mine ? 'mine' : 'neutral'
 }
 
+// 'Tuyo' se fue: el icono de la esquina ya lo dice — lápiz si es tuya, ojo
+// si es de alguien más. Queda el match, que es lo único que el icono no
+// puede contar.
 function statusFor(item) {
-  if (item.status === 'matched') return 'Cruzado'
-  return item.is_mine ? 'Tuyo' : null
+  return item.status === 'matched' ? 'Match!' : null
 }
 
 export default function Market({ market, loading, onChanged }) {
@@ -81,28 +84,53 @@ export default function Market({ market, loading, onChanged }) {
     },
   })
 
-  // Editar lo propio o reportar lo ajeno, nunca las dos. Solo mientras la
-  // publicación sigue abierta: ya cruzada manda el flujo de cerrar/rechazar.
-  const toolsFor = (item) => {
-    if (item.status !== 'open') return null
+  const editButton = (item) => (
+    <button
+      className="icon-btn icon-btn-community"
+      onClick={() => { setEditing(item); setDetail(null) }}
+      title="Editar la publicación"
+      aria-label={`Editar la publicación de ${item.mentee_uni_id}`}
+    >
+      <FiEdit3 size={15} aria-hidden="true"/>
+    </button>
+  )
 
-    if (item.is_mine) {
-      return (
-        <button className="btn-small" onClick={() => { setEditing(item); setDetail(null) }}>
-          <FiEdit3 size={15} aria-hidden="true"/>
-          Editar
-        </button>
-      )
-    }
+  // La esquina del chip solo invita a mirar: el ojo, del color del Mentee, en
+  // lugar de los botones de compartir y solicitar que antes colgaban debajo.
+  // Publicar y reportar son decisiones, y las decisiones se toman con la
+  // ficha abierta, no de pasada en una lista.
+  const chipToolFor = (item) => {
+    if (item.is_mine && item.status === 'open') return editButton(item)
 
     return (
       <button
-        className="btn-small btn-small-danger"
+        className="icon-btn icon-btn-community"
+        onClick={() => setDetail(item)}
+        title="Ver los datos"
+        aria-label={`Ver los datos de ${item.mentee_uni_id}`}
+      >
+        <FaRegEye size={15} aria-hidden="true"/>
+      </button>
+    )
+  }
+
+  // Editar lo propio o reportar lo ajeno, nunca las dos. Solo mientras la
+  // publicación sigue abierta: ya cruzada manda el flujo de cerrar/rechazar.
+  const detailToolFor = (item) => {
+    if (item.status !== 'open') return null
+    if (item.is_mine) return editButton(item)
+
+    const flagged = item.i_flagged ? 'Ya reportaste este dato' : 'Reportar el dato'
+
+    return (
+      <button
+        className="icon-btn icon-btn-danger"
         onClick={() => setFlagging(item)}
         disabled={item.i_flagged}
+        title={flagged}
+        aria-label={`${flagged} de ${item.mentee_uni_id}`}
       >
         <PiSealWarningBold size={15} aria-hidden="true"/>
-        {item.i_flagged ? 'Dato reportado' : 'Reportar dato'}
       </button>
     )
   }
@@ -117,7 +145,7 @@ export default function Market({ market, loading, onChanged }) {
 
       {items.length === 0 && (
         <p className="empty-state">
-          {query ? 'Sin resultados para esa búsqueda.' : 'Todavía no hay publicaciones aquí.'}
+          {query ? 'Sin resultados para esa búsqueda' : 'Todavía no hay publicaciones aquí'}
         </p>
       )}
 
@@ -131,14 +159,9 @@ export default function Market({ market, loading, onChanged }) {
             tone={toneFor(item)}
             status={statusFor(item)}
             flagged={item.flags_count > 0}
+            tool={chipToolFor(item)}
             onOpen={() => setDetail(item)}
-          >
-            {!item.is_mine && item.status === 'open' && (
-              kind === WANTED
-                ? <button className="btn-small" onClick={() => offerFor(item)}>Compartir contacto</button>
-                : <button className="btn-small" onClick={() => requestFor(item)}>Solicitar contacto</button>
-            )}
-          </Chip>
+          />
         ))}
       </ul>
     </section>
@@ -225,7 +248,7 @@ export default function Market({ market, loading, onChanged }) {
             peerUniId={detail.peer_uni_id}
             peerPhone={detail.peer_phone}
             peerCommunity={detail.peer_community}
-            tools={toolsFor(detail)}
+            tools={detailToolFor(detail)}
           >
             {!detail.is_mine && detail.status === 'open' && (
               detail.kind === WANTED
@@ -234,7 +257,7 @@ export default function Market({ market, loading, onChanged }) {
             )}
             {detail.is_mine && detail.status === 'matched' && detail.match_id && (
               <button className="btn btn-primary" onClick={() => setClosing(detail)}>
-                Ya recibí los datos
+                Marcar como resuelto
               </button>
             )}
           </ChipDetail>
@@ -286,7 +309,7 @@ export default function Market({ market, loading, onChanged }) {
         title="Cerrar interacción"
         question="¿Seguro que quieres cerrar esta interacción?"
         detail="Los dos chips salen del Market. El de Mis Mentees conserva el teléfono."
-        confirmLabel="Sí, ya los recibí"
+        confirmLabel="Sí, marcarlo como resuelto"
         onConfirm={async () => { await closeMatch(closing.match_id); await afterChange() }}
         onClose={() => setClosing(null)}
       />
@@ -322,8 +345,7 @@ export default function Market({ market, loading, onChanged }) {
       <ConfirmDialog
         open={Boolean(deleting)}
         title="Eliminar publicación"
-        question="¿Seguro que quieres eliminar esta publicación?"
-        detail="El chip sale del Market. Puedes volver a publicar a este Mentee cuando quieras."
+        detail="Puedes volver a publicar a este Mentee cuando quieras"
         confirmLabel="Sí, eliminarla"
         tone="danger"
         onConfirm={async () => { await deleteListing(deleting.id); await afterChange() }}
@@ -333,8 +355,7 @@ export default function Market({ market, loading, onChanged }) {
       <ConfirmDialog
         open={Boolean(flagging)}
         title="Reportar el dato"
-        question="¿Los datos de esta publicación son incorrectos?"
-        detail="Se le avisa al Peer que la publicó para que la corrija. Tu nombre no aparece en el aviso."
+        detail="Se avisará al Peer que los datos de esta publicación no son correctos"
         confirmLabel="Sí, reportar"
         tone="danger"
         onConfirm={async () => { await flagListing(flagging.id); await afterChange() }}

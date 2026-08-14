@@ -1,4 +1,4 @@
-/* v3.0.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code */
+/* v2.1.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code */
 
 .app-header {
   justify-content: space-between;
@@ -50,13 +50,16 @@
 
 .bell:hover { color: var(--text-h); background: var(--accent-bg); }
 
+/* El acento de la app, que es la comunidad del Peer: el número de la campana
+   es lo primero que se mira al abrir, y tiene que ser del color de la casa y
+   no el verde del cruce, que ya significa otra cosa en los chips. */
 .bell-badge {
-  background: var(--matched);
+  background: var(--accent);
   justify-content: center;
   align-items: center;
   border-radius: var(--r-full);
+  color: var(--accent-ink);
   position: absolute;
-  color: #06140E;
   font-weight: 700;
   min-width: 18px;
   font-size: 10px;

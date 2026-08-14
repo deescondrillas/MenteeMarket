@@ -168,9 +168,11 @@ button {
 }
 
 /* Sin sombra: un círculo opaco de acento sobre casi negro ya se separa por
-   contraste. Y con la nav abajo, el botón sube para no encimarse con ella. */
+   contraste. Y con la nav abajo, el botón sube para no encimarse con ella: el
+   hueco contra la barra es el mismo que contra el filo derecho, así el botón
+   queda a la misma distancia de las dos cosas que lo rodean. */
 .fab {
-  bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom));
+  bottom: calc(var(--tabbar-h) + 20px + env(safe-area-inset-bottom));
   transition: transform var(--dur-sm) var(--ease-apple);
   justify-content: center;
   align-items: center;

@@ -1,4 +1,4 @@
-/* v3.0.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code */
+/* v3.2.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code */
 
 /* Los datos del Peer los pinta .data-list en theme.css: una sola caja con
    relleno y las filas separadas por un pelo de línea. Aquí ya no hace falta
@@ -26,6 +26,7 @@
   padding: 22px 16px 18px;
   align-items: center;
   text-align: center;
+  position: relative;
   display: flex;
 }
 
@@ -73,27 +74,24 @@
 .mentee-card-data .data-row { padding: 12px 0 0; }
 .mentee-card-data .data-row::before { display: none; }
 
-/* Acciones sobre la publicación: en fila, chicas, debajo de la tarjeta. Las
-   del cruce viven en .chip-detail-actions y esas sí van a lo ancho. */
+/* El teléfono es del Mentee: se pinta de su comunidad, no del acento de la
+   app, que es la del Peer que está mirando. Sin comunidad se queda el acento,
+   que es lo que hace .data-value a por defecto. Misma receta legible del pill:
+   al 56% hasta Spirita pasa de 4.5:1 sobre la tarjeta. */
+.mentee-card.has-community .mentee-card-data .data-value,
+.mentee-card.has-community .mentee-card-data .data-value a {
+  color: color-mix(in oklab, var(--c) 56%, white);
+}
+
+/* La acción sobre la publicación va en la esquina de la tarjeta, igual que en
+   el chip: es el mismo botón en el mismo lugar antes y después de abrir. Las
+   acciones del cruce siguen en .chip-detail-actions, abajo y a lo ancho.
+   La tarjeta tiene de sobra a los lados — el avatar y los textos van
+   centrados — así que nada necesita hueco extra. */
 .mentee-card-tools {
-  justify-content: center;
-  flex-wrap: wrap;
-  margin-top: 12px;
-  display: flex;
-  gap: 8px;
-}
-
-.mentee-card-tools .btn-small {
-  align-items: center;
-  display: flex;
-  gap: 6px;
-}
-
-/* Ya reportado: el botón se queda a la vista, apagado, para que se note que
-   el aviso ya salió y no haya que intentarlo de nuevo. */
-.mentee-card-tools .btn-small:disabled {
-  cursor: default;
-  opacity: 0.5;
+  position: absolute;
+  right: 12px;
+  top: 12px;
 }
 
 /* En minúsculas, como los encabezados de grupo de los ajustes de iOS. */
@@ -123,6 +121,7 @@
 @media (min-width: 768px) {
   .chip-detail-heading { font-size: 14px; margin-top: 22px; }
   .mentee-card { padding: 30px 24px 22px; }
+  .mentee-card-tools { right: 14px; top: 14px; }
   .mentee-card-avatar { height: 88px; width: 88px; }
   .mentee-card-id { font-size: 24px; }
   .mentee-card-name { font-size: 16px; }

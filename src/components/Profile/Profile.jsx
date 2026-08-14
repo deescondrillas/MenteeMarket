@@ -95,7 +95,7 @@ export default function Profile({ profile, onSaved, onPick }) {
         {error && <p className="form-error">{error}</p>}
 
         <div className="field">
-          <label htmlFor="phone">WhatsApp</label>
+          <label htmlFor="phone">Teléfono</label>
           <input
             id="phone"
             type="tel"

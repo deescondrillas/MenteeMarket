@@ -1,15 +1,15 @@
 # Review check list
-- [ ] Chip  
-- [ ] ChipDetail  
+- [x] Chip  
+- [x] ChipDetail  
 - [x] CommunitySelect  
 - [x] ConfirmDialog  
 - [x] Header  
-- [ ] ListingEditForm  
+- [x] ListingEditForm  
 - [x] Login  
 - [x] Market ~  
 - [x] Modal  
 - [x] MyMentees ~
-- [ ] NewListingForm  
+- [x] NewListingForm  
 - [x] NotificationCenter ~
 - [x] Profile  
 - [x] SearchBar  

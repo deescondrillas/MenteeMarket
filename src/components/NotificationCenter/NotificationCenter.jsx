@@ -1,11 +1,11 @@
-// v1.1.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code
+// v1.2.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code
 
 import ChipDetail from '../ChipDetail/ChipDetail.jsx'
 import Modal from '../Modal/Modal.jsx'
 import './NotificationCenter.css'
 
 const HEADLINE = {
-  match: 'Cruce encontrado',
+  match: 'Match encontrado',
   closed: 'Interacción cerrada',
   rejected: 'Dato incorrecto',
   flagged: 'Dato reportado',
@@ -61,7 +61,7 @@ export default function NotificationCenter({ open, items, onClose, onCloseMatch 
             >
               {item.type === 'match' && item.match_status === 'open' && (
                 <button className="btn btn-primary" onClick={() => onCloseMatch(item)}>
-                  Ya recibí los datos
+                  Marcar como resuelto
                 </button>
               )}
             </ChipDetail>

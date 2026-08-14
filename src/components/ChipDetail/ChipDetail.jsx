@@ -1,4 +1,4 @@
-// v3.1.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code
+// v3.3.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code
 
 import { IoPersonCircleOutline } from 'react-icons/io5'
 
@@ -26,16 +26,14 @@ function Row({ label, value, href }) {
   )
 }
 
-// El detalle completo de un chip: el Mentee arriba, en una tarjeta que toma
-// prestado el color de su comunidad, y el Peer que lo publicó abajo. El
-// teléfono del Mentee solo existe si el chip ofrece el contacto.
-//
-// tools son las acciones sobre la publicación (editar, reportar); children,
-// las del cruce. Van separadas porque no significan lo mismo ni pesan igual.
 export default function ChipDetail({ menteeUniId, menteeName, menteePhone, menteeCommunity, peerName, peerUniId, peerPhone, peerCommunity, peerLabel = 'Peer', tools, children }) {
   return (
     <div className="chip-detail-body">
-      <article className="mentee-card" style={communityStyle(menteeCommunity)}>
+      <article
+        className={`mentee-card${menteeCommunity ? ' has-community' : ''}`}
+        style={communityStyle(menteeCommunity)}
+      >
+        {tools && <div className="mentee-card-tools">{tools}</div>}
         <IoPersonCircleOutline className="mentee-card-avatar" aria-hidden="true"/>
         <p className="mentee-card-id">{menteeUniId}</p>
         <p className="mentee-card-name">{menteeName}</p>
@@ -48,8 +46,6 @@ export default function ChipDetail({ menteeUniId, menteeName, menteePhone, mente
         )}
       </article>
 
-      {tools && <div className="mentee-card-tools">{tools}</div>}
-
       {peerUniId && (
         <>
           <p className="chip-detail-heading">{peerLabel}</p>
@@ -57,7 +53,7 @@ export default function ChipDetail({ menteeUniId, menteeName, menteePhone, mente
             <Row label="Nombre" value={peerName}/>
             <Row label="Matrícula" value={peerUniId}/>
             <Row label="Comunidad" value={peerCommunity}/>
-            <Row label="WhatsApp" value={formatPhone(peerPhone)} href={waLink(peerPhone)}/>
+            <Row label="Teléfono" value={formatPhone(peerPhone)} href={waLink(peerPhone)}/>
           </ul>
         </>
       )}

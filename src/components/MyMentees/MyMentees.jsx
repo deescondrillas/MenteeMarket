@@ -1,4 +1,4 @@
-// v2.2.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code
+// v2.5.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code
 
 import { useState } from 'react'
 
@@ -21,7 +21,7 @@ function toneFor(item) {
 }
 
 function statusFor(item) {
-  if (item.match_status === 'open') return 'Cruzado'
+  if (item.match_status === 'open') return 'Match!'
   if (item.match_status === 'closed') return 'Resuelto'
   return 'Pendiente'
 }
@@ -44,11 +44,12 @@ export default function MyMentees({ myMentees, loading, onChanged }) {
   // cruzan, quien manda es cerrar o marcar el dato como incorrecto.
   const toolsFor = (item) => item.listing_status !== 'open' ? null : (
     <button
-      className="btn-small"
+      className="icon-btn icon-btn-community"
       onClick={() => { setEditing(item); setDetail(null) }}
+      title="Editar la solicitud"
+      aria-label={`Editar la solicitud de ${item.mentee_uni_id}`}
     >
       <FiEdit3 size={15} aria-hidden="true"/>
-      Editar
     </button>
   )
 
@@ -82,7 +83,7 @@ export default function MyMentees({ myMentees, loading, onChanged }) {
             >
               {item.match_status === 'open' && (
                 <>
-                  <button className="btn-small" onClick={() => setClosing(item)}>Ya recibí los datos</button>
+                  <button className="btn-small" onClick={() => setClosing(item)}>Marcar como resuelto</button>
                   <button className="btn-small btn-small-danger" onClick={() => setRejecting(item)}>
                     El dato es incorrecto
                   </button>
@@ -116,7 +117,7 @@ export default function MyMentees({ myMentees, loading, onChanged }) {
             {detail.match_status === 'open' && (
               <>
                 <button className="btn btn-primary" onClick={() => setClosing(detail)}>
-                  Ya recibí los datos
+                  Marcar como resuelto
                 </button>
                 <button className="btn btn-danger" onClick={() => setRejecting(detail)}>
                   El dato es incorrecto
@@ -132,7 +133,7 @@ export default function MyMentees({ myMentees, loading, onChanged }) {
         title="Cerrar interacción"
         question="¿Seguro que quieres cerrar esta interacción?"
         detail="Los dos chips salen del Market. Este permanece aquí con el teléfono."
-        confirmLabel="Sí, ya los recibí"
+        confirmLabel="Sí, marcarlo como resuelto"
         onConfirm={async () => { await closeMatch(closing.match_id); await afterChange() }}
         onClose={() => setClosing(null)}
       />

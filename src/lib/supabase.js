@@ -1,4 +1,4 @@
-// v1.2.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code
+// v1.3.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code
 
 import { createClient } from '@supabase/supabase-js'
 
@@ -32,9 +32,10 @@ const MESSAGES = {
   PROFILE_MISSING: 'No encontramos tu perfil. Vuelve a entrar.',
   PEER_PHONE_REQUIRED: 'Agrega tu teléfono en tu perfil antes de publicar.',
   INVALID_PHONE: 'El teléfono debe tener 10 dígitos.',
-  INVALID_MENTEE_ID: 'La matrícula debe tener el formato A01739410.',
+  INVALID_MENTEE_ID: 'La matrícula debe tener el formato A01803567.',
   INVALID_MENTEE_NAME: 'Escribe el nombre completo del Mentee.',
   INVALID_KIND: 'Indica si solicitas o compartes el contacto.',
+  INVALID_COMMUNITY: 'Esa comunidad no existe.',
   DUPLICATE_LISTING: 'Ya publicaste a este Mentee en esa columna.',
   OPPOSITE_LISTING_EXISTS: 'Ya tienes una publicación contraria para este Mentee.',
   MATCH_NOT_FOUND: 'Ese cruce ya no existe.',
@@ -54,5 +55,10 @@ export function readableError(error) {
   const code = Object.keys(MESSAGES).find((key) => raw.includes(key))
   if (code) return MESSAGES[code]
   if (raw.includes('Failed to fetch')) return 'Sin conexión. Revisa tu internet.'
+
+  // Lo que llega hasta aquí no lo puede arreglar el Peer: un RPC que falta en
+  // la base, un permiso mal puesto. En pantalla va el mensaje de siempre,
+  // pero el de verdad queda en la consola para poder rastrearlo.
+  console.error('[MenteeMarket]', error)
   return 'Algo salió mal. Intenta de nuevo.'
 }

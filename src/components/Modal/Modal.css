@@ -24,7 +24,7 @@
   backdrop-filter: blur(24px) saturate(1.4);
   -webkit-backdrop-filter: blur(24px) saturate(1.4);
   border-top: 1px solid var(--border-top);
-  background: rgba(22, 24, 29, 0.86);
+  background: #16181D;
   border-radius: var(--r-xl) var(--r-xl) 0 0;
   padding: 4px 16px 24px;
   max-height: 88dvh;
@@ -33,7 +33,7 @@
 }
 
 .modal-head {
-  background: rgba(22, 24, 29, 0.92);
+  background: #16181D;
   justify-content: space-between;
   align-items: center;
   padding: 12px 0 10px;
