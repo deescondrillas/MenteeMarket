@@ -93,7 +93,7 @@ npm run dev              # http://localhost:5173/MenteeMarket/
 2. **Settings → Secrets and variables → Actions → New repository secret**,
    dos veces:
    - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
+   - `VITE_SUPABASE_ANON_KEY` [public]
 3. Haz push a `main`. El workflow de `.github/workflows/deploy.yml` compila y
    publica.
 
