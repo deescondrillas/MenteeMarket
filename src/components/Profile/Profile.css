@@ -1,0 +1,36 @@
+/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+
+.profile-data {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 10px;
+  margin: 16px 0 20px;
+  padding: 14px;
+}
+
+.profile-saved {
+  color: var(--matched);
+  text-align: center;
+  font-weight: 600;
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+
+.profile-signout { margin-top: 24px; }
+
+/* 430px — large phones */
+@media (min-width: 430px) {
+  .profile-data { padding: 16px; }
+  .profile-saved { font-size: 14px; }
+}
+
+/* 768px — tablets */
+@media (min-width: 768px) {
+  .profile-data { padding: 18px 20px; margin: 20px 0 24px; }
+  .profile-signout { margin-top: 28px; width: auto; padding: 12px 24px; }
+}
+
+/* 1024px — desktop */
+@media (min-width: 1024px) {
+  .profile-data { padding: 20px 24px; }
+}

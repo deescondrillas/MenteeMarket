@@ -1,0 +1,70 @@
+/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+
+.app-header {
+  background: var(--surface);
+  justify-content: space-between;
+  padding: 12px 16px 10px;
+  align-items: center;
+  display: flex;
+  gap: 12px;
+}
+
+.app-title {
+  letter-spacing: -0.5px;
+  color: var(--text-h);
+  font-weight: 600;
+  font-size: 22px;
+  margin: 0;
+}
+
+.bell {
+  transition: color 0.15s, background 0.15s;
+  color: var(--text-muted);
+  align-items: center;
+  border-radius: 50%;
+  position: relative;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex;
+  height: 40px;
+  width: 40px;
+  justify-content: center;
+}
+
+.bell:hover { color: var(--text-h); background: var(--accent-bg); }
+
+.bell-badge {
+  background: var(--matched);
+  justify-content: center;
+  align-items: center;
+  border-radius: 9px;
+  position: absolute;
+  color: #FFFFFF;
+  font-weight: 700;
+  min-width: 18px;
+  font-size: 10px;
+  display: flex;
+  padding: 0 4px;
+  height: 18px;
+  right: 2px;
+  top: 2px;
+}
+
+/* 430px — large phones */
+@media (min-width: 430px) {
+  .app-header { padding: 14px 20px 12px; }
+  .app-title { font-size: 24px; }
+}
+
+/* 768px — tablets */
+@media (min-width: 768px) {
+  .app-header { padding: 16px 24px 14px; }
+  .app-title { font-size: 28px; }
+  .bell { height: 44px; width: 44px; }
+}
+
+/* 1024px — desktop */
+@media (min-width: 1024px) {
+  .app-header { padding: 18px 32px 16px; }
+  .app-title { font-size: 30px; }
+}

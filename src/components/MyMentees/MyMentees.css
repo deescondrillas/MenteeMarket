@@ -1,0 +1,24 @@
+/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+
+.btn-small-danger {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.btn-small-danger:hover { border-color: var(--danger); opacity: 0.85; }
+
+/* 430px — large phones */
+@media (min-width: 430px) {
+  .btn-small-danger { font-size: 14px; }
+}
+
+/* 768px — tablets */
+@media (min-width: 768px) {
+  .btn-small-danger { padding: 6px 12px; }
+}
+
+/* 1024px — desktop */
+@media (min-width: 1024px) {
+  .btn-small-danger { padding: 8px 14px; }
+}

@@ -1,0 +1,24 @@
+/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+
+.listing-form .hint { margin-bottom: 16px; }
+
+.listing-form-note {
+  display: block;
+  margin: 0 0 14px;
+  line-height: 1.4;
+}
+
+/* 430px — large phones */
+@media (min-width: 430px) {
+  .listing-form .hint { margin-bottom: 18px; }
+}
+
+/* 768px — tablets */
+@media (min-width: 768px) {
+  .listing-form .hint { margin-bottom: 20px; }
+}
+
+/* 1024px — desktop */
+@media (min-width: 1024px) {
+  .listing-form-note { margin-bottom: 16px; }
+}

@@ -1,0 +1,124 @@
+<!-- v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code -->
+
+# Puesta en marcha
+
+Son cuatro pasos: Google, Supabase, la base de datos y el deploy. Toma unos
+20 minutos la primera vez.
+
+---
+
+## 1. Cliente de OAuth en Google
+
+1. Entra a <https://console.cloud.google.com/apis/credentials> y crea un
+   proyecto (o usa uno existente).
+2. **Configurar pantalla de consentimiento** → tipo **Externo** → llena
+   nombre de la app y correo de soporte.
+3. **Crear credenciales → ID de cliente de OAuth → Aplicacion web**.
+4. En **URI de redireccionamiento autorizados** pon exactamente:
+
+   ```
+   https://<TU-REF>.supabase.co/auth/v1/callback
+   ```
+
+   `<TU-REF>` es el identificador del proyecto de Supabase (aparece en la URL
+   del dashboard). Es la unica URI que hace falta: Google siempre regresa a
+   Supabase, y Supabase regresa a tu app.
+5. Guarda el **Client ID** y el **Client secret**.
+
+## 2. Proyecto de Supabase
+
+1. Crea el proyecto en <https://supabase.com/dashboard>.
+2. **Authentication → Providers → Google**: activalo y pega el Client ID y el
+   Client secret del paso anterior.
+3. **Authentication → URL Configuration**:
+   - **Site URL**: `https://<TU-USUARIO>.github.io/MenteeMarket/`
+   - **Redirect URLs**: agrega esa misma, y ademas
+     `http://localhost:5173/MenteeMarket/` para poder trabajar en local.
+4. **Project Settings → API**: copia la **Project URL** y la **anon public
+   key**.
+
+> La anon key viaja en el bundle del navegador y eso esta bien: lo que
+> protege los telefonos de los Mentees es el RLS de Postgres, no el secreto
+> de esa llave. Nunca pongas aqui la `service_role`.
+
+## 3. Base de datos
+
+En **SQL Editor**, corre los cuatro archivos de `supabase/migrations/` **en
+orden**, uno por uno:
+
+| Archivo | Que deja instalado |
+|---|---|
+| `0001_schema.sql` | Tablas, restricciones e indices |
+| `0002_rls.sql` | `is_tec()`, alta automatica del Peer, RLS y permisos |
+| `0003_matching.sql` | Cruce automatico y los RPC de publicar / cerrar / rechazar |
+| `0004_views.sql` | Las tres vistas que lee la app |
+
+Con el CLI de Supabase es un solo comando:
+
+```bash
+supabase link --project-ref <TU-REF>
+supabase db push
+```
+
+### Comprobacion rapida
+
+En el SQL Editor:
+
+```sql
+select tablename, rowsecurity from pg_tables
+ where schemaname = 'public' order by tablename;
+```
+
+Las cinco tablas (`listings`, `matches`, `mentees`, `notifications`,
+`peers`) deben traer `rowsecurity = true`. Si alguna sale en `false`, algo
+fallo y hay que volver a correr `0002_rls.sql`.
+
+### Realtime
+
+`0002_rls.sql` ya agrega `listings` y `notifications` a la publicacion
+`supabase_realtime`. Verificalo en **Database → Replication**; si no
+aparecen, activalas ahi con el interruptor.
+
+## 4. Correr la app
+
+```bash
+cp .env.example .env     # y llena las dos variables del paso 2.4
+npm install
+npm run dev              # http://localhost:5173/MenteeMarket/
+```
+
+## 5. Publicar en GitHub Pages
+
+1. **Settings → Pages → Source: GitHub Actions**.
+2. **Settings → Secrets and variables → Actions → New repository secret**,
+   dos veces:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_ANON_KEY`
+3. Haz push a `main`. El workflow de `.github/workflows/deploy.yml` compila y
+   publica.
+
+Si el repo se llama distinto a `MenteeMarket`, cambia `base` en
+`vite.config.js` y las URLs de Supabase del paso 2.3 para que coincidan.
+
+---
+
+## Probar la base sin tocar Supabase
+
+```bash
+npm run test:db
+```
+
+Levanta un Postgres desechable, aplica las migraciones y corre las pruebas
+de `supabase/tests/`: los flujos completos y la seguridad. Necesita
+`postgresql@14` o mas nuevo instalado (`brew install postgresql@14`).
+
+## Si algo falla
+
+| Sintoma | Causa casi siempre |
+|---|---|
+| `redirect_uri_mismatch` de Google | La URI del paso 1.4 no es identica a la de Supabase |
+| Entra y rebota al login | El correo no es `@tec.mx`, o falta la URL en Redirect URLs |
+| `Database error saving new user` | Es correcto: el trigger rechazo un correo que no es `@tec.mx` |
+| El market sale vacio estando bien logueado | Faltan las migraciones, o `0004_views.sql` no corrio |
+| Los chips no cambian de color solos | Realtime apagado para `listings` (paso 3, Realtime) |
+| `Falta configurar Supabase` en pantalla | No existe `.env`, o el deploy no trae los secrets |

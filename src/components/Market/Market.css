@@ -1,0 +1,136 @@
+/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+
+.market-search {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  flex-direction: column;
+  padding-bottom: 12px;
+  padding-top: 12px;
+  position: sticky;
+  display: flex;
+  z-index: 5;
+  gap: 10px;
+  top: 0;
+}
+
+/* Selector de columna: solo hace falta cuando las dos no caben. */
+.market-switch {
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  padding: 3px;
+  display: flex;
+  gap: 3px;
+}
+
+.market-switch-btn {
+  transition: background 0.15s, color 0.15s;
+  color: var(--text-muted);
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 8px;
+  flex: 1 1 0;
+}
+
+.market-switch-btn.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.market-cols {
+  align-items: start;
+  display: grid;
+  gap: 20px;
+}
+
+.market-col-head {
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 2px;
+  display: flex;
+  gap: 8px;
+}
+
+.market-count {
+  background: var(--accent-bg);
+  color: var(--accent);
+  border-radius: 10px;
+  padding: 1px 8px;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+
+.chip-list {
+  flex-direction: column;
+  margin: 14px 0 0;
+  list-style: none;
+  display: flex;
+  padding: 0;
+  gap: 10px;
+}
+
+.market-nothing {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 16px;
+}
+
+.market-nothing strong { color: var(--text-h); }
+.market-nothing-actions { margin-top: 12px; }
+
+.market-kind {
+  border: 2px solid var(--border);
+  margin: 14px 0 18px;
+  border-radius: 10px;
+  background: var(--bg);
+  padding: 3px;
+  display: flex;
+  gap: 3px;
+}
+
+.market-kind-btn {
+  transition: background 0.15s, color 0.15s;
+  color: var(--text-muted);
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  padding: 10px;
+  flex: 1 1 0;
+}
+
+.market-kind-btn.active {
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+
+.fab--new { background: var(--accent); color: #FFFFFF; }
+
+/* Debajo de 430px las dos columnas no caben: se muestra una a la vez. */
+@media (max-width: 429px) {
+  .market-col.is-hidden { display: none; }
+}
+
+/* 430px — large phones */
+@media (min-width: 430px) {
+  .market-switch { display: none; }
+  .market-cols { grid-template-columns: 1fr 1fr; }
+  .market-search { padding-bottom: 14px; padding-top: 14px; }
+  .market-switch-btn { font-size: 14px; }
+  .market-count { font-size: 13px; }
+}
+
+/* 768px — tablets */
+@media (min-width: 768px) {
+  .market-cols { gap: 24px; }
+  .chip-list { gap: 12px; margin-top: 16px; }
+  .market-kind-btn { font-size: 15px; padding: 11px; }
+}
+
+/* 1024px — desktop */
+@media (min-width: 1024px) {
+  .market-cols { gap: 32px; }
+  .market-kind-btn { font-size: 16px; }
+}

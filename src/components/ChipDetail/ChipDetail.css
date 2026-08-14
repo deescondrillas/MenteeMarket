@@ -1,0 +1,40 @@
+/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+
+.chip-detail-body .data-list {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.chip-detail-heading {
+  color: var(--text-muted);
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  margin: 18px 0 8px;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.chip-detail-actions {
+  flex-direction: column;
+  margin-top: 20px;
+  display: flex;
+  gap: 8px;
+}
+
+/* 430px — large phones */
+@media (min-width: 430px) {
+  .chip-detail-body .data-list { padding: 16px; }
+}
+
+/* 768px — tablets */
+@media (min-width: 768px) {
+  .chip-detail-body .data-list { padding: 18px 20px; }
+  .chip-detail-heading { font-size: 12px; margin-top: 20px; }
+}
+
+/* 1024px — desktop */
+@media (min-width: 1024px) {
+  .chip-detail-actions { margin-top: 24px; }
+}

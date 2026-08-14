@@ -1,0 +1,59 @@
+/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+
+.search-bar {
+  transition: border-color 0.15s;
+  border: 2px solid var(--border);
+  background: var(--bg);
+  align-items: center;
+  border-radius: 10px;
+  padding: 0 10px;
+  min-height: 44px;
+  display: flex;
+  gap: 8px;
+}
+
+.search-bar:focus-within { border-color: var(--accent); }
+
+.search-icon {
+  color: var(--text-muted);
+  flex: 0 0 20px;
+}
+
+.search-input {
+  background: transparent;
+  color: var(--text);
+  padding: 10px 0;
+  font: inherit;
+  border: none;
+  min-width: 0;
+  flex: 1;
+}
+
+.search-input:focus { outline: none; }
+.search-input::-webkit-search-cancel-button { display: none; }
+
+.search-clear {
+  transition: color 0.15s;
+  color: var(--text-muted);
+  align-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  display: flex;
+}
+
+.search-clear:hover { color: var(--text-h); }
+
+/* 430px — large phones */
+@media (min-width: 430px) {
+  .search-bar { min-height: 46px; padding: 0 12px; }
+}
+
+/* 768px — tablets */
+@media (min-width: 768px) {
+  .search-bar { min-height: 48px; }
+}
+
+/* 1024px — desktop */
+@media (min-width: 1024px) {
+  .search-bar { min-height: 50px; }
+}

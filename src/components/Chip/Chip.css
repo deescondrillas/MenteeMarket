@@ -1,0 +1,117 @@
+/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+
+.chip-item {
+  flex-direction: column;
+  display: flex;
+  gap: 6px;
+}
+
+/* El borde mide 2px en todos los estados: al cambiar de color nada se
+   mueve de lugar. */
+.chip {
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  flex-direction: column;
+  border-radius: 10px;
+  color: var(--text);
+  text-align: left;
+  min-height: 48px;
+  padding: 10px 12px;
+  cursor: pointer;
+  display: flex;
+  width: 100%;
+  gap: 2px;
+}
+
+.chip:hover { border-color: var(--accent-border); }
+
+.chip-head {
+  justify-content: space-between;
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.chip-id {
+  letter-spacing: 0.2px;
+  color: var(--text-h);
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.chip-name {
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+  font-size: 13px;
+}
+
+.chip-detail {
+  color: var(--text-h);
+  font-weight: 600;
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.chip-status {
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-size: 10px;
+}
+
+/* Cruzado: los dos chips, en las dos columnas, al mismo tiempo. */
+.chip-matched {
+  border-color: var(--matched);
+  background: var(--matched-bg);
+}
+.chip-matched:hover { border-color: var(--matched); }
+.chip-matched .chip-status { color: var(--matched); }
+
+/* Ya tengo el telefono: el azul de "Mis mentees". */
+.chip-resolved {
+  border-color: var(--resolved);
+  background: var(--resolved-bg);
+}
+.chip-resolved:hover { border-color: var(--resolved); }
+.chip-resolved .chip-status,
+.chip-resolved .chip-detail { color: var(--resolved); }
+
+/* Mio, en el market: se distingue de los ajenos sin gritar. */
+.chip-mine { border-color: var(--accent-border); }
+.chip-mine .chip-status { color: var(--accent); }
+
+.chip-closed { opacity: 0.45; }
+
+.chip-actions {
+  flex-wrap: wrap;
+  display: flex;
+  gap: 6px;
+}
+
+.chip-actions .btn-small { flex: 1 1 auto; }
+
+/* 430px — large phones */
+@media (min-width: 430px) {
+  .chip { padding: 12px 14px; }
+  .chip-id { font-size: 16px; }
+  .chip-name { font-size: 14px; }
+  .chip-detail { font-size: 14px; }
+  .chip-status { font-size: 11px; }
+}
+
+/* 768px — tablets */
+@media (min-width: 768px) {
+  .chip-id { font-size: 17px; }
+  .chip-name { font-size: 15px; }
+  .chip-detail { font-size: 15px; }
+}
+
+/* 1024px — desktop */
+@media (min-width: 1024px) {
+  .chip { padding: 14px 16px; }
+  .chip-id { font-size: 18px; }
+}

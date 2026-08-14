@@ -1,0 +1,67 @@
+/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+
+.notif-list {
+  flex-direction: column;
+  list-style: none;
+  display: flex;
+  padding: 0;
+  margin: 0;
+  gap: 14px;
+}
+
+.notif {
+  border: 2px solid var(--border);
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.notif-unread { border-color: var(--matched); background: var(--matched-bg); }
+.notif-rejected.notif-unread { border-color: var(--danger); background: var(--danger-bg); }
+
+.notif-head {
+  justify-content: space-between;
+  color: var(--text-h);
+  align-items: baseline;
+  margin: 0 0 4px;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  gap: 8px;
+}
+
+.notif-mentee {
+  color: var(--text-muted);
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-size: 12px;
+}
+
+.notif-text {
+  color: var(--text-muted);
+  margin: 0 0 12px;
+  line-height: 1.4;
+  font-size: 13px;
+}
+
+/* 430px — large phones */
+@media (min-width: 430px) {
+  .notif { padding: 14px; }
+  .notif-head { font-size: 15px; }
+  .notif-text { font-size: 14px; }
+  .notif-mentee { font-size: 13px; }
+}
+
+/* 768px — tablets */
+@media (min-width: 768px) {
+  .notif { padding: 16px; }
+  .notif-head { font-size: 16px; }
+  .notif-list { gap: 16px; }
+}
+
+/* 1024px — desktop */
+@media (min-width: 1024px) {
+  .notif { padding: 18px; }
+}

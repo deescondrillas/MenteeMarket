@@ -1,0 +1,27 @@
+/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+
+.confirm-question {
+  color: var(--text-h);
+  line-height: 1.45;
+  font-weight: 500;
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
+.confirm-detail { margin-bottom: 18px; }
+
+/* 430px — large phones */
+@media (min-width: 430px) {
+  .confirm-question { font-size: 16px; }
+}
+
+/* 768px — tablets */
+@media (min-width: 768px) {
+  .confirm-question { font-size: 17px; }
+  .confirm-detail { margin-bottom: 20px; }
+}
+
+/* 1024px — desktop */
+@media (min-width: 1024px) {
+  .confirm-question { font-size: 18px; }
+}

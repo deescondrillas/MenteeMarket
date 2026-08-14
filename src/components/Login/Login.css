@@ -1,0 +1,65 @@
+/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+
+.login {
+  justify-content: center;
+  flex-direction: column;
+  padding: 24px 16px;
+  display: flex;
+  flex: 1;
+}
+
+.login-box {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 24px 20px;
+}
+
+.login-title {
+  letter-spacing: -0.6px;
+  color: var(--text-h);
+  margin: 0 0 8px;
+  font-weight: 600;
+  font-size: 28px;
+}
+
+.login-lead {
+  color: var(--text-muted);
+  margin: 0 0 20px;
+  line-height: 1.45;
+  font-size: 14px;
+}
+
+.login-btn { background: var(--accent); }
+
+.login-note {
+  color: var(--text-muted);
+  margin: 16px 0 0;
+  line-height: 1.45;
+  text-align: center;
+  font-size: 12px;
+}
+
+.login-note strong { color: var(--text-h); }
+
+/* 430px — large phones */
+@media (min-width: 430px) {
+  .login { padding: 28px 20px; }
+  .login-box { padding: 28px 24px; }
+  .login-title { font-size: 30px; }
+  .login-lead { font-size: 15px; }
+  .login-note { font-size: 13px; }
+}
+
+/* 768px — tablets */
+@media (min-width: 768px) {
+  .login { padding: 32px 24px; }
+  .login-box { padding: 36px 32px; }
+  .login-title { font-size: 38px; }
+  .login-lead { font-size: 16px; }
+}
+
+/* 1024px — desktop */
+@media (min-width: 1024px) {
+  .login-title { font-size: 44px; }
+}
