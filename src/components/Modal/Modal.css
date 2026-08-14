@@ -1,4 +1,4 @@
-/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+/* v3.0.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code */
 
 .modal {
   background: transparent;
@@ -13,7 +13,7 @@
 
 .modal::backdrop { background: var(--scrim); }
 
-/* En telefono el panel sube desde abajo; desde 768px se centra. */
+/* En teléfono el panel sube desde abajo; desde 768px se centra. */
 .modal[open] {
   justify-content: flex-end;
   flex-direction: column;
@@ -21,10 +21,11 @@
 }
 
 .modal-panel {
-  box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.18);
-  border-top: 1px solid var(--border);
-  border-radius: 16px 16px 0 0;
-  background: var(--surface);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  border-top: 1px solid var(--border-top);
+  background: rgba(22, 24, 29, 0.86);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
   padding: 4px 16px 24px;
   max-height: 88dvh;
   overflow-y: auto;
@@ -32,7 +33,7 @@
 }
 
 .modal-head {
-  background: var(--surface);
+  background: rgba(22, 24, 29, 0.92);
   justify-content: space-between;
   align-items: center;
   padding: 12px 0 10px;
@@ -44,19 +45,19 @@
 }
 
 .modal-title {
-  letter-spacing: -0.2px;
+  letter-spacing: -0.4px;
   color: var(--text-h);
   font-weight: 600;
-  font-size: 18px;
+  font-size: 17px;
   padding: 0;
   margin: 0;
 }
 
 .modal-close {
-  transition: color 0.15s;
+  transition: color var(--dur-sm);
   color: var(--text-muted);
   align-items: center;
-  border-radius: 10px;
+  border-radius: var(--r-sm);
   flex-shrink: 0;
   cursor: pointer;
   display: flex;
@@ -70,7 +71,7 @@
 /* 430px — large phones */
 @media (min-width: 430px) {
   .modal-panel { padding: 4px 20px 28px; }
-  .modal-title { font-size: 19px; }
+  .modal-title { font-size: 18px; }
 }
 
 /* 768px — tablets */
@@ -78,19 +79,19 @@
   .modal[open] { justify-content: center; align-items: center; }
 
   .modal-panel {
-    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.22);
+    border-top-color: var(--border-top);
     border: 1px solid var(--border);
+    border-radius: var(--r-lg);
     padding: 4px 24px 28px;
-    border-radius: 16px;
     max-height: 82dvh;
     max-width: 520px;
   }
 
-  .modal-title { font-size: 20px; }
+  .modal-title { font-size: 18px; }
 }
 
 /* 1024px — desktop */
 @media (min-width: 1024px) {
   .modal-panel { max-width: 560px; }
-  .modal-title { font-size: 22px; }
+  .modal-title { font-size: 19px; }
 }

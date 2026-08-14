@@ -20,8 +20,8 @@ export function useAuth() {
       return
     }
 
-    // Segunda reja del lado del cliente. La de verdad esta en Postgres: un
-    // correo que no sea @tec.mx no alcanza a crear cuenta ni ve un renglon.
+    // Segunda reja del lado del cliente. La de verdad está en Postgres: un
+    // correo que no sea @tec.mx no alcanza a crear cuenta ni ve un renglón.
     if (!isAllowedEmail(nextSession.user?.email)) {
       await signOut()
       setSession(null)

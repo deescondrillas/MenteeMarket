@@ -62,6 +62,7 @@ select pg_temp.expect_error($q$ select count(*) from public.listings $q$,      '
 select pg_temp.expect_error($q$ select count(*) from public.mentees $q$,       'permission denied');
 select pg_temp.expect_error($q$ select count(*) from public.peers $q$,         'permission denied');
 select pg_temp.expect_error($q$ select count(*) from public.market_v $q$,      'permission denied');
+select pg_temp.expect_error($q$ select count(*) from public.listing_flags $q$, 'permission denied');
 select pg_temp.expect_error($q$ select public.create_listing('A01888888','Fer Gil','wanted') $q$, 'permission denied');
 reset role;
 
@@ -74,6 +75,9 @@ select pg_temp.expect_error($q$ delete from public.listings $q$,                
 select pg_temp.expect_error($q$ delete from public.mentees $q$,                   'permission denied');
 select pg_temp.expect_error($q$ update public.peers set phone = '55 0000 0000' $q$, 'permission denied');
 select pg_temp.expect_error($q$ insert into public.notifications (peer_id, match_id, type) values ('22222222-2222-2222-2222-222222222222', gen_random_uuid(), 'match') $q$, 'permission denied');
+select pg_temp.expect_error($q$ insert into public.listing_flags (listing_id, peer_id) values (gen_random_uuid(), '22222222-2222-2222-2222-222222222222') $q$, 'permission denied');
+select pg_temp.expect_error($q$ delete from public.listing_flags $q$,             'permission denied');
+select pg_temp.expect_error($q$ update public.listings set flags_count = 99 $q$,  'permission denied');
 reset role;
 
 \echo '== E. no puedo publicar en nombre de otro =='
@@ -113,6 +117,43 @@ select pg_temp.assert((select count(*) > 0 from public.my_mentees_v where mentee
 select pg_temp.assert(
   (select count(*) = 1 from public.market_v where mentee_uni_id = 'A01777777' and match_id is not null and is_mine),
   'B si ve el identificador del cruce, y solo en su propio chip');
+reset role;
+
+\echo '== G. un reporte no dice quien lo hizo =='
+-- C publica algo suelto (nadie lo pide, asi que no se cruza) y B lo reporta.
+select set_config('test.uid', '33333333-3333-3333-3333-333333333333', false),
+       set_config('test.jwt', '{"email":"a01900001@tec.mx"}', false);
+select public.create_listing('A01666666', 'Rep Ortado', 'offered', '55 7777 7777');
+select id as flagged from public.listings where mentee_uni_id = 'A01666666' \gset
+
+select set_config('test.uid', '22222222-2222-2222-2222-222222222222', false),
+       set_config('test.jwt', '{"email":"a01755522@tec.mx"}', false);
+select public.flag_listing(:'flagged');
+
+set role authenticated;
+select pg_temp.assert((select count(*) = 1 from public.listing_flags), 'B ve su propio reporte');
+select pg_temp.assert((select i_flagged from public.market_v where id = :'flagged'), 'y lo ve reflejado en su market');
+reset role;
+
+-- A no es parte de nada de esto: ve que la publicacion fue reportada, pero
+-- no quien la reporto.
+select set_config('test.uid', '11111111-1111-1111-1111-111111111111', false),
+       set_config('test.jwt', '{"email":"a01739410@tec.mx"}', false);
+set role authenticated;
+select pg_temp.assert((select count(*) = 0 from public.listing_flags), 'A no ve reportes ajenos');
+select pg_temp.assert(
+  (select flags_count = 1 and not i_flagged from public.market_v where id = :'flagged'),
+  'A si ve que hay un reporte, pero no como suyo');
+reset role;
+
+-- Ni siquiera el dueno alcanza a ver el renglon con el nombre de quien reporto.
+select set_config('test.uid', '33333333-3333-3333-3333-333333333333', false),
+       set_config('test.jwt', '{"email":"a01900001@tec.mx"}', false);
+set role authenticated;
+select pg_temp.assert((select count(*) = 0 from public.listing_flags), 'el dueno tampoco ve quien lo reporto');
+select pg_temp.assert(
+  (select count(*) = 1 from public.notifications_v where type = 'flagged' and counterpart_uni_id is null),
+  'su aviso llega sin remitente');
 reset role;
 
 \echo 'TODA LA SEGURIDAD OK'

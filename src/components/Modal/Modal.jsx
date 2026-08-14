@@ -5,8 +5,6 @@ import { MdClose } from 'react-icons/md'
 
 import './Modal.css'
 
-// <dialog> nativo: trae la trampa de foco y el cierre con Esc sin que
-// tengamos que escribirlos ni mantenerlos.
 export default function Modal({ open, title, onClose, children }) {
   const ref = useRef(null)
 

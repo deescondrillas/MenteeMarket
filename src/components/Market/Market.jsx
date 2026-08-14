@@ -1,12 +1,15 @@
-// v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code
+// v2.1.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code
 
 import { useMemo, useState } from 'react'
+import { FiEdit3 } from 'react-icons/fi'
 import { MdAdd } from 'react-icons/md'
+import { PiSealWarningBold } from 'react-icons/pi'
 
-import { OFFERED, WANTED, closeMatch } from '../../services/listings.js'
+import { OFFERED, WANTED, closeMatch, deleteListing, flagListing } from '../../services/listings.js'
 import ChipDetail from '../ChipDetail/ChipDetail.jsx'
 import Chip from '../Chip/Chip.jsx'
 import ConfirmDialog from '../ConfirmDialog/ConfirmDialog.jsx'
+import ListingEditForm from '../ListingEditForm/ListingEditForm.jsx'
 import Modal from '../Modal/Modal.jsx'
 import NewListingForm from '../NewListingForm/NewListingForm.jsx'
 import SearchBar from '../SearchBar/SearchBar.jsx'
@@ -37,6 +40,9 @@ export default function Market({ market, loading, onChanged }) {
   const [detail, setDetail] = useState(null)
   const [form, setForm] = useState(null)
   const [closing, setClosing] = useState(null)
+  const [editing, setEditing] = useState(null)
+  const [deleting, setDeleting] = useState(null)
+  const [flagging, setFlagging] = useState(null)
 
   const { wanted, offered } = useMemo(() => ({
     wanted: market.filter((item) => item.kind === WANTED && matches(item, query)),
@@ -49,22 +55,57 @@ export default function Market({ market, loading, onChanged }) {
   const afterChange = async () => {
     setForm(null)
     setDetail(null)
+    setEditing(null)
     await onChanged()
   }
 
-  // El atajo del buscador es exactamente la misma publicacion que hace el
-  // boton +: por eso hereda el cruce y el aviso sin codigo extra.
+  // El atajo del buscador es exactamente la misma publicación que hace el
+  // botón +: por eso hereda el cruce y el aviso sin código extra.
   const offerFor = (item) => setForm({
     kind: OFFERED,
     lockMentee: true,
-    prefill: { menteeUniId: item.mentee_uni_id, menteeName: item.mentee_name },
+    prefill: {
+      menteeUniId: item.mentee_uni_id,
+      menteeName: item.mentee_name,
+      menteeCommunity: item.mentee_community,
+    },
   })
 
   const requestFor = (item) => setForm({
     kind: WANTED,
     lockMentee: true,
-    prefill: { menteeUniId: item.mentee_uni_id, menteeName: item.mentee_name },
+    prefill: {
+      menteeUniId: item.mentee_uni_id,
+      menteeName: item.mentee_name,
+      menteeCommunity: item.mentee_community,
+    },
   })
+
+  // Editar lo propio o reportar lo ajeno, nunca las dos. Solo mientras la
+  // publicación sigue abierta: ya cruzada manda el flujo de cerrar/rechazar.
+  const toolsFor = (item) => {
+    if (item.status !== 'open') return null
+
+    if (item.is_mine) {
+      return (
+        <button className="btn-small" onClick={() => { setEditing(item); setDetail(null) }}>
+          <FiEdit3 size={15} aria-hidden="true"/>
+          Editar
+        </button>
+      )
+    }
+
+    return (
+      <button
+        className="btn-small btn-small-danger"
+        onClick={() => setFlagging(item)}
+        disabled={item.i_flagged}
+      >
+        <PiSealWarningBold size={15} aria-hidden="true"/>
+        {item.i_flagged ? 'Dato reportado' : 'Reportar dato'}
+      </button>
+    )
+  }
 
   const renderColumn = (kind, items, title, hint) => (
     <section className={`market-col${column === kind ? '' : ' is-hidden'}`}>
@@ -76,7 +117,7 @@ export default function Market({ market, loading, onChanged }) {
 
       {items.length === 0 && (
         <p className="empty-state">
-          {query ? 'Nada con esa busqueda.' : 'Todavia no hay chips aqui.'}
+          {query ? 'Sin resultados para esa búsqueda.' : 'Todavía no hay publicaciones aquí.'}
         </p>
       )}
 
@@ -86,14 +127,16 @@ export default function Market({ market, loading, onChanged }) {
             key={item.id}
             uniId={item.mentee_uni_id}
             name={item.mentee_name}
+            community={item.mentee_community}
             tone={toneFor(item)}
             status={statusFor(item)}
+            flagged={item.flags_count > 0}
             onOpen={() => setDetail(item)}
           >
             {!item.is_mine && item.status === 'open' && (
               kind === WANTED
-                ? <button className="btn-small" onClick={() => offerFor(item)}>Tengo su telefono</button>
-                : <button className="btn-small" onClick={() => requestFor(item)}>Es mio</button>
+                ? <button className="btn-small" onClick={() => offerFor(item)}>Compartir contacto</button>
+                : <button className="btn-small" onClick={() => requestFor(item)}>Solicitar contacto</button>
             )}
           </Chip>
         ))}
@@ -113,7 +156,7 @@ export default function Market({ market, loading, onChanged }) {
             role="tab"
             aria-selected={column === WANTED}
           >
-            Se buscan ({wanted.length})
+            Solicitados ({wanted.length})
           </button>
           <button
             className={`market-switch-btn${column === OFFERED ? ' active' : ''}`}
@@ -121,7 +164,7 @@ export default function Market({ market, loading, onChanged }) {
             role="tab"
             aria-selected={column === OFFERED}
           >
-            Se ofrecen ({offered.length})
+            Disponibles ({offered.length})
           </button>
         </div>
       </div>
@@ -129,8 +172,8 @@ export default function Market({ market, loading, onChanged }) {
       {nothingFound && (
         <div className="view-pad market-nothing">
           <p className="hint">
-            Nadie ha publicado a <strong>{typedId}</strong>. Publicalo tu y te avisamos
-            en cuanto aparezca el otro lado.
+            Aún no hay publicaciones para <strong>{typedId}</strong>. Publica la tuya y
+            te avisaremos en cuanto aparezca la contraparte.
           </p>
           {MATRICULA.test(typedId) && (
             <div className="btn-row market-nothing-actions">
@@ -138,13 +181,13 @@ export default function Market({ market, loading, onChanged }) {
                 className="btn btn-secondary"
                 onClick={() => setForm({ kind: WANTED, prefill: { menteeUniId: typedId } })}
               >
-                Lo busco
+                Solicitar contacto
               </button>
               <button
                 className="btn btn-secondary"
                 onClick={() => setForm({ kind: OFFERED, prefill: { menteeUniId: typedId } })}
               >
-                Lo tengo
+                Compartir contacto
               </button>
             </div>
           )}
@@ -154,21 +197,21 @@ export default function Market({ market, loading, onChanged }) {
       {loading && <p className="empty-state">Cargando el market...</p>}
 
       <div className="market-cols view-pad">
-        {renderColumn(WANTED, wanted, 'Se buscan', 'Peers que tienen al Mentee asignado pero no como contactarlo.')}
-        {renderColumn(OFFERED, offered, 'Se ofrecen', 'Peers que tienen el telefono de un Mentee que ya no les toca.')}
+        {renderColumn(WANTED, wanted, 'Solicitados', ' ')}
+        {renderColumn(OFFERED, offered, 'Disponibles', ' ')}
       </div>
 
       <button
         className="fab fab--new"
         onClick={() => setForm({ kind: WANTED })}
-        aria-label="Publicar un Mentee"
+        aria-label="Nueva publicación"
       >
-        <MdAdd size={28} aria-hidden="true"/>
+        <MdAdd size={26} aria-hidden="true"/>
       </button>
 
       <Modal
         open={Boolean(detail)}
-        title={detail?.kind === WANTED ? 'Se busca' : 'Se ofrece'}
+        title={detail?.kind === WANTED ? 'Contacto solicitado' : 'Contacto disponible'}
         onClose={() => setDetail(null)}
       >
         {detail && (
@@ -176,19 +219,22 @@ export default function Market({ market, loading, onChanged }) {
             menteeUniId={detail.mentee_uni_id}
             menteeName={detail.mentee_name}
             menteePhone={detail.mentee_phone}
+            menteeCommunity={detail.mentee_community}
             peerLabel={detail.is_mine ? 'Publicado por ti' : 'Publicado por'}
             peerName={detail.peer_name}
             peerUniId={detail.peer_uni_id}
             peerPhone={detail.peer_phone}
+            peerCommunity={detail.peer_community}
+            tools={toolsFor(detail)}
           >
             {!detail.is_mine && detail.status === 'open' && (
               detail.kind === WANTED
-                ? <button className="btn btn-primary" onClick={() => offerFor(detail)}>Tengo su telefono</button>
-                : <button className="btn btn-primary" onClick={() => requestFor(detail)}>Es mio, lo necesito</button>
+                ? <button className="btn btn-primary" onClick={() => offerFor(detail)}>Compartir contacto</button>
+                : <button className="btn btn-primary" onClick={() => requestFor(detail)}>Solicitar contacto</button>
             )}
             {detail.is_mine && detail.status === 'matched' && detail.match_id && (
               <button className="btn btn-primary" onClick={() => setClosing(detail)}>
-                Ya tengo los datos
+                Ya recibí los datos
               </button>
             )}
           </ChipDetail>
@@ -198,21 +244,21 @@ export default function Market({ market, loading, onChanged }) {
       <Modal
         open={Boolean(form)}
         title={form?.lockMentee
-          ? (form.kind === OFFERED ? 'Ofrecer este Mentee' : 'Pedir este Mentee')
-          : 'Publicar un Mentee'}
+          ? (form.kind === OFFERED ? 'Compartir contacto' : 'Solicitar contacto')
+          : 'Nueva publicación'}
         onClose={() => setForm(null)}
       >
         {form && (
           <>
             {!form.lockMentee && (
-              <div className="market-kind" role="tablist" aria-label="Tipo de publicacion">
+              <div className="market-kind" role="tablist" aria-label="Tipo de publicación">
                 <button
                   className={`market-kind-btn${form.kind === WANTED ? ' active' : ''}`}
                   onClick={() => setForm({ ...form, kind: WANTED })}
                   role="tab"
                   aria-selected={form.kind === WANTED}
                 >
-                  Lo busco
+                  Solicitar
                 </button>
                 <button
                   className={`market-kind-btn${form.kind === OFFERED ? ' active' : ''}`}
@@ -220,7 +266,7 @@ export default function Market({ market, loading, onChanged }) {
                   role="tab"
                   aria-selected={form.kind === OFFERED}
                 >
-                  Lo tengo
+                  Compartir
                 </button>
               </div>
             )}
@@ -237,12 +283,62 @@ export default function Market({ market, loading, onChanged }) {
 
       <ConfirmDialog
         open={Boolean(closing)}
-        title="Cerrar interaccion"
-        question="Seguro que quieres cerrar esta interaccion?"
-        detail="Los dos chips salen del market. El de Mis mentees se queda con el telefono."
-        confirmLabel="Si, ya los tengo"
+        title="Cerrar interacción"
+        question="¿Seguro que quieres cerrar esta interacción?"
+        detail="Los dos chips salen del Market. El de Mis Mentees conserva el teléfono."
+        confirmLabel="Sí, ya los recibí"
         onConfirm={async () => { await closeMatch(closing.match_id); await afterChange() }}
         onClose={() => setClosing(null)}
+      />
+
+      {/* Editar es la misma tarjeta del detalle, con los campos y el bote de
+          basura debajo: se ve a quién se está corrigiendo mientras se escribe. */}
+      <Modal
+        open={Boolean(editing)}
+        title="Editar publicación"
+        onClose={() => setEditing(null)}
+      >
+        {editing && (
+          <ChipDetail
+            menteeUniId={editing.mentee_uni_id}
+            menteeName={editing.mentee_name}
+            menteeCommunity={editing.mentee_community}
+          >
+            <ListingEditForm
+              key={editing.id}
+              listingId={editing.id}
+              kind={editing.kind}
+              uniId={editing.mentee_uni_id}
+              name={editing.mentee_name}
+              community={editing.mentee_community}
+              phone={editing.mentee_phone}
+              onDone={afterChange}
+              onDelete={() => setDeleting(editing)}
+            />
+          </ChipDetail>
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        title="Eliminar publicación"
+        question="¿Seguro que quieres eliminar esta publicación?"
+        detail="El chip sale del Market. Puedes volver a publicar a este Mentee cuando quieras."
+        confirmLabel="Sí, eliminarla"
+        tone="danger"
+        onConfirm={async () => { await deleteListing(deleting.id); await afterChange() }}
+        onClose={() => setDeleting(null)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(flagging)}
+        title="Reportar el dato"
+        question="¿Los datos de esta publicación son incorrectos?"
+        detail="Se le avisa al Peer que la publicó para que la corrija. Tu nombre no aparece en el aviso."
+        confirmLabel="Sí, reportar"
+        tone="danger"
+        onConfirm={async () => { await flagListing(flagging.id); await afterChange() }}
+        onClose={() => setFlagging(null)}
       />
     </>
   )

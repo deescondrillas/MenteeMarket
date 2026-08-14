@@ -1,4 +1,4 @@
-/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+/* v3.0.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code */
 
 .login {
   justify-content: center;
@@ -8,58 +8,112 @@
   flex: 1;
 }
 
+/* Sin sombra: el borde del cristal ya la separa del fondo. */
 .login-box {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: 16px;
-  padding: 24px 20px;
+  border-radius: var(--r-xl);
+  padding: 32px 20px 24px;
+  text-align: center;
 }
 
+.login-logo {
+  animation: logo-in 620ms var(--ease-out) both;
+  margin: 0 auto 18px;
+  max-width: 100%;
+  display: block;
+  height: auto;
+  width: 136px;
+}
+
+/* Cada pieza entra un poco después de la anterior. Solo opacity y transform:
+   nada de esto provoca reflow. */
 .login-title {
-  letter-spacing: -0.6px;
+  animation: rise-in 520ms var(--ease-out) 140ms both;
+  font-family: var(--sans);
+  letter-spacing: -1.2px;
   color: var(--text-h);
-  margin: 0 0 8px;
   font-weight: 600;
-  font-size: 28px;
+  margin: 0 0 14px;
+  line-height: 1.1;
+  font-size: 30px;
 }
 
 .login-lead {
+  animation: rise-in 520ms var(--ease-out) 220ms both;
   color: var(--text-muted);
-  margin: 0 0 20px;
-  line-height: 1.45;
+  margin: 0 auto 22px;
+  line-height: 1.5;
+  max-width: 34ch;
   font-size: 14px;
 }
 
-.login-btn { background: var(--accent); }
-
-.login-note {
-  color: var(--text-muted);
-  margin: 16px 0 0;
-  line-height: 1.45;
-  text-align: center;
-  font-size: 12px;
+.login-google {
+  animation: rise-in 520ms var(--ease-out) 300ms both;
+  border: 1px solid #8E918F;
+  background: #131314;
+  border-radius: var(--r-full);
+  letter-spacing: 0.25px;
+  font-family: var(--sans);
+  color: #E3E3E3;
+  font-weight: 500;
+  min-height: 44px;
+  font-size: 15px;
 }
 
-.login-note strong { color: var(--text-h); }
+.login-google:not(:disabled):hover {
+  background: #1B1B1C;
+  opacity: 1;
+}
+
+.login-note {
+  animation: rise-in 520ms var(--ease-out) 380ms both;
+  color: var(--text-muted);
+  margin: 18px auto 0;
+  line-height: 1.5;
+  max-width: 58ch;
+  font-size: 10px;
+}
+
+.login-note strong { color: var(--text); }
+
+@keyframes logo-in {
+  from { opacity: 0; transform: scale(0.94) translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Con el sistema en "reducir movimiento" todo aparece ya colocado. */
+@media (prefers-reduced-motion: reduce) {
+  .login-logo,
+  .login-title,
+  .login-lead,
+  .login-google,
+  .login-note { animation: none; }
+}
 
 /* 430px — large phones */
 @media (min-width: 430px) {
   .login { padding: 28px 20px; }
-  .login-box { padding: 28px 24px; }
-  .login-title { font-size: 30px; }
+  .login-box { padding: 36px 24px 28px; }
+  .login-logo { width: 150px; }
+  .login-title { font-size: 32px; }
   .login-lead { font-size: 15px; }
-  .login-note { font-size: 13px; }
+  .login-note { font-size: 11px; }
 }
 
 /* 768px — tablets */
 @media (min-width: 768px) {
   .login { padding: 32px 24px; }
-  .login-box { padding: 36px 32px; }
-  .login-title { font-size: 38px; }
+  .login-box { padding: 44px 32px 32px; }
+  .login-logo { width: 168px; }
+  .login-title { font-size: 36px; }
   .login-lead { font-size: 16px; }
 }
 
 /* 1024px — desktop */
 @media (min-width: 1024px) {
-  .login-title { font-size: 44px; }
+  .login-title { font-size: 40px; }
 }

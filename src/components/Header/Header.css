@@ -1,7 +1,6 @@
-/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+/* v3.0.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code */
 
 .app-header {
-  background: var(--surface);
   justify-content: space-between;
   padding: 12px 16px 10px;
   align-items: center;
@@ -9,19 +8,37 @@
   gap: 12px;
 }
 
+.app-brand {
+  align-items: center;
+  min-width: 0;
+  display: flex;
+  gap: 9px;
+}
+
+.app-mark {
+  color: var(--accent);
+  flex-shrink: 0;
+  height: 22px;
+  width: 22px;
+}
+
+/* El título es el único h1 de la app dentro de la sesión. Una sola familia
+   en toda la app: el peso y el tracking cerrado hacen el contraste. */
 .app-title {
-  letter-spacing: -0.5px;
+  font-family: var(--sans);
+  letter-spacing: -0.8px;
   color: var(--text-h);
+  white-space: nowrap;
   font-weight: 600;
-  font-size: 22px;
+  font-size: 20px;
   margin: 0;
 }
 
 .bell {
-  transition: color 0.15s, background 0.15s;
+  transition: color var(--dur-sm), background var(--dur-sm);
   color: var(--text-muted);
   align-items: center;
-  border-radius: 50%;
+  border-radius: var(--r-full);
   position: relative;
   flex-shrink: 0;
   cursor: pointer;
@@ -37,9 +54,9 @@
   background: var(--matched);
   justify-content: center;
   align-items: center;
-  border-radius: 9px;
+  border-radius: var(--r-full);
   position: absolute;
-  color: #FFFFFF;
+  color: #06140E;
   font-weight: 700;
   min-width: 18px;
   font-size: 10px;
@@ -53,18 +70,20 @@
 /* 430px — large phones */
 @media (min-width: 430px) {
   .app-header { padding: 14px 20px 12px; }
-  .app-title { font-size: 24px; }
+  .app-mark { height: 24px; width: 24px; }
+  .app-title { font-size: 21px; }
 }
 
 /* 768px — tablets */
 @media (min-width: 768px) {
   .app-header { padding: 16px 24px 14px; }
-  .app-title { font-size: 28px; }
+  .app-mark { height: 26px; width: 26px; }
+  .app-title { font-size: 22px; }
   .bell { height: 44px; width: 44px; }
 }
 
 /* 1024px — desktop */
 @media (min-width: 1024px) {
   .app-header { padding: 18px 32px 16px; }
-  .app-title { font-size: 30px; }
+  .app-title { font-size: 24px; }
 }

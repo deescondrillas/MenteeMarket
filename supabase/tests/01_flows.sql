@@ -135,4 +135,124 @@ select pg_temp.assert((select count(*) > 0 from public.notifications_v where rea
 select public.mark_notifications_read();
 select pg_temp.assert((select count(*) = 0 from public.notifications_v where read_at is null), 'ya no hay no leidas');
 
+\echo '== 14. comunidad (opcional) =='
+-- A: se pone la suya, se la quita y la vuelve a poner. Solo las siete valen.
+select pg_temp.login('11111111-1111-1111-1111-111111111111', 'a01739410@tec.mx');
+select public.set_my_community('Krei');
+select pg_temp.assert((select community = 'Krei' from public.peers where id = auth.uid()), 'el peer guarda su comunidad');
+select public.set_my_community(null);
+select pg_temp.assert((select community is null from public.peers where id = auth.uid()), 'la comunidad se puede quitar');
+select public.set_my_community('Ekvilibro');
+select pg_temp.expect_error($q$ select public.set_my_community('Hufflepuff') $q$, 'INVALID_COMMUNITY');
+select pg_temp.expect_error(
+  $q$ select public.create_listing('A01888888','Comu Nidad','wanted',null,'Hufflepuff') $q$,
+  'INVALID_COMMUNITY');
+
+-- Publicar sin comunidad es valido: el Mentee se queda en null.
+select public.create_listing('A01888888', 'Sin Comunidad', 'wanted');
+select pg_temp.assert((select mentee_community is null from public.market_v where mentee_uni_id = 'A01888888'),
+  'sin comunidad el mentee se queda en null');
+
+-- Con comunidad viaja hasta la vista, junto a la del Peer que publica.
+select public.create_listing('A01999999', 'Con Comunidad', 'wanted', null, 'Talenta');
+select pg_temp.assert(
+  (select mentee_community = 'Talenta' and peer_community = 'Ekvilibro'
+     from public.market_v where mentee_uni_id = 'A01999999'),
+  'la comunidad del mentee y la del peer llegan al market');
+
+-- B: el primero que la traiga llena la que faltaba, pero nadie reescribe una
+-- comunidad que el Mentee ya tenia.
+select pg_temp.login('22222222-2222-2222-2222-222222222222', 'a01755522@tec.mx');
+select public.create_listing('A01888888', 'Sin Comunidad', 'offered', '55 8888 8888', 'Pasio');
+select pg_temp.assert((select community = 'Pasio' from public.mentees where uni_id = 'A01888888'),
+  'una publicacion posterior llena la comunidad que faltaba');
+select public.create_listing('A01999999', 'Con Comunidad', 'offered', '55 9999 9999', 'Krei');
+select pg_temp.assert((select community = 'Talenta' from public.mentees where uni_id = 'A01999999'),
+  'nadie reescribe la comunidad que ya tenia el mentee');
+
+\echo '== 15. editar una publicacion propia =='
+-- A publica con un dedazo y lo corrige. La matricula no se toca nunca.
+select pg_temp.login('11111111-1111-1111-1111-111111111111', 'a01739410@tec.mx');
+select public.create_listing('A01111222', 'Nombre Malo', 'wanted', null, 'Krei');
+select id as edit1 from public.listings where mentee_uni_id = 'A01111222' \gset
+select public.update_listing(:'edit1', 'Nombre Bueno', 'Talenta');
+select pg_temp.assert(
+  (select full_name = 'Nombre Bueno' and community = 'Talenta' from public.mentees where uni_id = 'A01111222'),
+  'editar corrige el nombre y la comunidad del mentee');
+select pg_temp.assert(
+  (select mentee_name = 'Nombre Bueno' and mentee_phone is null
+     from public.market_v where mentee_uni_id = 'A01111222'),
+  'la correccion llega al market y una peticion sigue sin telefono');
+
+-- En una oferta el telefono si se puede corregir, con las reglas de publicar.
+select public.create_listing('A01333444', 'Tel Malo', 'offered', '55 0000 0001');
+select id as edit2 from public.listings where mentee_uni_id = 'A01333444' \gset
+select public.update_listing(:'edit2', 'Tel Bueno', null, '55 0000 0002');
+select pg_temp.assert(
+  (select mentee_phone = '55 0000 0002' from public.market_v where mentee_uni_id = 'A01333444'),
+  'una oferta puede corregir su telefono');
+select pg_temp.expect_error(format($q$ select public.update_listing(%L, 'Tel Bueno', null, '123') $q$, :'edit2'), 'INVALID_PHONE');
+select pg_temp.expect_error(format($q$ select public.update_listing(%L, 'x', null, '55 0000 0002') $q$, :'edit2'), 'INVALID_MENTEE_NAME');
+select pg_temp.expect_error(format($q$ select public.update_listing(%L, 'Tel Bueno', 'Hufflepuff', '55 0000 0002') $q$, :'edit2'), 'INVALID_COMMUNITY');
+
+-- Ajeno, y ya cruzado: las dos puertas cerradas.
+select pg_temp.login('22222222-2222-2222-2222-222222222222', 'a01755522@tec.mx');
+select pg_temp.expect_error(format($q$ select public.update_listing(%L, 'Robo', null, null) $q$, :'edit1'), 'NOT_LISTING_OWNER');
+select pg_temp.login('11111111-1111-1111-1111-111111111111', 'a01739410@tec.mx');
+select id as cruzado from public.listings where mentee_uni_id = 'A01999999' and kind = 'wanted' \gset
+select pg_temp.assert((select status = 'matched' from public.listings where id = :'cruzado'), 'ese chip si esta cruzado');
+select pg_temp.expect_error(format($q$ select public.update_listing(%L, 'Con Comunidad', null, null) $q$, :'cruzado'), 'LISTING_NOT_EDITABLE');
+
+\echo '== 16. reportar el dato de otro =='
+-- B reporta la oferta de A. El aviso llega sin remitente.
+select pg_temp.login('22222222-2222-2222-2222-222222222222', 'a01755522@tec.mx');
+select public.flag_listing(:'edit2');
+select pg_temp.assert((select flags_count = 1 from public.listings where id = :'edit2'), 'el reporte se cuenta');
+select pg_temp.assert(
+  (select count(*) = 1 from public.notifications
+    where type = 'flagged' and listing_id = :'edit2'
+      and peer_id = '11111111-1111-1111-1111-111111111111' and match_id is null),
+  'se avisa al dueno, colgado del listing y no de un match');
+select pg_temp.assert((select i_flagged from public.market_v where id = :'edit2'), 'quien reporto ve su propio reporte');
+select pg_temp.expect_error(format($q$ select public.flag_listing(%L) $q$, :'edit2'), 'ALREADY_FLAGGED');
+
+-- C tambien lo reporta; nadie ve el reporte del otro.
+select pg_temp.login('33333333-3333-3333-3333-333333333333', 'a01900001@tec.mx');
+select pg_temp.assert((select not i_flagged from public.market_v where id = :'edit2'), 'C no ve el reporte de B como suyo');
+select public.flag_listing(:'edit2');
+select pg_temp.assert((select flags_count = 2 from public.listings where id = :'edit2'), 'dos peers, dos reportes');
+select pg_temp.expect_error(format($q$ select public.flag_listing(%L) $q$, :'cruzado'), 'LISTING_NOT_EDITABLE');
+
+-- El dueno no puede reportarse, y en la campana el aviso no trae contraparte.
+select pg_temp.login('11111111-1111-1111-1111-111111111111', 'a01739410@tec.mx');
+select pg_temp.expect_error(format($q$ select public.flag_listing(%L) $q$, :'edit2'), 'CANNOT_FLAG_OWN');
+select pg_temp.assert(
+  (select count(*) = 2 from public.notifications_v
+    where type = 'flagged' and mentee_uni_id = 'A01333444'
+      and mentee_name = 'Tel Bueno' and counterpart_uni_id is null),
+  'la campana resuelve el aviso sin decir quien reporto');
+
+-- Corregir el dato borra los reportes: ya no son sobre lo mismo.
+select public.update_listing(:'edit2', 'Tel Bueno', null, '55 0000 0003');
+select pg_temp.assert((select flags_count = 0 from public.listings where id = :'edit2'), 'editar limpia el contador');
+select pg_temp.assert((select count(*) = 0 from public.listing_flags where listing_id = :'edit2'), 'y borra los reportes');
+
+\echo '== 17. eliminar una publicacion propia =='
+select public.create_listing('A01555666', 'Se Va', 'wanted');
+select id as borrar from public.listings where mentee_uni_id = 'A01555666' \gset
+select pg_temp.login('22222222-2222-2222-2222-222222222222', 'a01755522@tec.mx');
+select pg_temp.expect_error(format($q$ select public.delete_listing(%L) $q$, :'borrar'), 'NOT_LISTING_OWNER');
+
+select pg_temp.login('11111111-1111-1111-1111-111111111111', 'a01739410@tec.mx');
+select public.delete_listing(:'borrar');
+select pg_temp.assert((select count(*) = 0 from public.listings where id = :'borrar'), 'el listing se borra de verdad');
+select pg_temp.assert((select count(*) = 0 from public.market_v where mentee_uni_id = 'A01555666'), 'y sale del market');
+select pg_temp.assert((select count(*) = 0 from public.my_mentees_v where mentee_uni_id = 'A01555666'), 'sin dejar un chip fantasma en mis mentees');
+select pg_temp.assert((select count(*) = 1 from public.mentees where uni_id = 'A01555666'), 'el mentee se queda: su identidad no es de quien publico');
+
+-- Borrar libera el indice de publicacion viva: se puede volver a publicar.
+select public.create_listing('A01555666', 'Se Va', 'wanted');
+select pg_temp.assert((select count(*) = 1 from public.market_v where mentee_uni_id = 'A01555666'), 'y se puede volver a publicar');
+select pg_temp.expect_error(format($q$ select public.delete_listing(%L) $q$, :'cruzado'), 'LISTING_NOT_EDITABLE');
+
 \echo 'TODOS LOS FLUJOS OK'

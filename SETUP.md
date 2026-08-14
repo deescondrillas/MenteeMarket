@@ -13,7 +13,7 @@ Son cuatro pasos: Google, Supabase, la base de datos y el deploy. Toma unos
    proyecto (o usa uno existente).
 2. **Configurar pantalla de consentimiento** → tipo **Externo** → llena
    nombre de la app y correo de soporte.
-3. **Crear credenciales → ID de cliente de OAuth → Aplicacion web**.
+3. **Crear credenciales → ID de cliente de OAuth → Aplicación web**.
 4. En **URI de redireccionamiento autorizados** pon exactamente:
 
    ```
@@ -21,25 +21,25 @@ Son cuatro pasos: Google, Supabase, la base de datos y el deploy. Toma unos
    ```
 
    `<TU-REF>` es el identificador del proyecto de Supabase (aparece en la URL
-   del dashboard). Es la unica URI que hace falta: Google siempre regresa a
+   del dashboard). Es la única URI que hace falta: Google siempre regresa a
    Supabase, y Supabase regresa a tu app.
 5. Guarda el **Client ID** y el **Client secret**.
 
 ## 2. Proyecto de Supabase
 
 1. Crea el proyecto en <https://supabase.com/dashboard>.
-2. **Authentication → Providers → Google**: activalo y pega el Client ID y el
+2. **Authentication → Providers → Google**: actívalo y pega el Client ID y el
    Client secret del paso anterior.
 3. **Authentication → URL Configuration**:
    - **Site URL**: `https://<TU-USUARIO>.github.io/MenteeMarket/`
-   - **Redirect URLs**: agrega esa misma, y ademas
+   - **Redirect URLs**: agrega esa misma, y además
      `http://localhost:5173/MenteeMarket/` para poder trabajar en local.
 4. **Project Settings → API**: copia la **Project URL** y la **anon public
    key**.
 
-> La anon key viaja en el bundle del navegador y eso esta bien: lo que
-> protege los telefonos de los Mentees es el RLS de Postgres, no el secreto
-> de esa llave. Nunca pongas aqui la `service_role`.
+> La anon key viaja en el bundle del navegador y eso está bien: lo que
+> protege los teléfonos de los Mentees es el RLS de Postgres, no el secreto
+> de esa llave. Nunca pongas aquí la `service_role`.
 
 ## 3. Base de datos
 
@@ -48,9 +48,9 @@ orden**, uno por uno:
 
 | Archivo | Que deja instalado |
 |---|---|
-| `0001_schema.sql` | Tablas, restricciones e indices |
-| `0002_rls.sql` | `is_tec()`, alta automatica del Peer, RLS y permisos |
-| `0003_matching.sql` | Cruce automatico y los RPC de publicar / cerrar / rechazar |
+| `0001_schema.sql` | Tablas, restricciones e índices |
+| `0002_rls.sql` | `is_tec()`, alta automática del Peer, RLS y permisos |
+| `0003_matching.sql` | Cruce automático y los RPC de publicar / cerrar / rechazar |
 | `0004_views.sql` | Las tres vistas que lee la app |
 
 Con el CLI de Supabase es un solo comando:
@@ -60,7 +60,7 @@ supabase link --project-ref <TU-REF>
 supabase db push
 ```
 
-### Comprobacion rapida
+### Comprobación rápida
 
 En el SQL Editor:
 
@@ -75,9 +75,9 @@ fallo y hay que volver a correr `0002_rls.sql`.
 
 ### Realtime
 
-`0002_rls.sql` ya agrega `listings` y `notifications` a la publicacion
-`supabase_realtime`. Verificalo en **Database → Replication**; si no
-aparecen, activalas ahi con el interruptor.
+`0002_rls.sql` ya agrega `listings` y `notifications` a la publicación
+`supabase_realtime`. Verifícalo en **Database → Replication**; si no
+aparecen, actívalas ahí con el interruptor.
 
 ## 4. Correr la app
 
@@ -110,15 +110,19 @@ npm run test:db
 
 Levanta un Postgres desechable, aplica las migraciones y corre las pruebas
 de `supabase/tests/`: los flujos completos y la seguridad. Necesita
-`postgresql@14` o mas nuevo instalado (`brew install postgresql@14`).
+`postgresql@14` o más nuevo instalado (`brew install postgresql@14`).
 
 ## Si algo falla
 
-| Sintoma | Causa casi siempre |
+| Síntoma | Causa casi siempre |
 |---|---|
-| `redirect_uri_mismatch` de Google | La URI del paso 1.4 no es identica a la de Supabase |
+| `redirect_uri_mismatch` de Google | La URI del paso 1.4 no es idéntica a la de Supabase |
 | Entra y rebota al login | El correo no es `@tec.mx`, o falta la URL en Redirect URLs |
-| `Database error saving new user` | Es correcto: el trigger rechazo un correo que no es `@tec.mx` |
-| El market sale vacio estando bien logueado | Faltan las migraciones, o `0004_views.sql` no corrio |
+| `Database error saving new user` | Es correcto: el trigger rechazó un correo que no es `@tec.mx` |
+| El market sale vacío estando bien logueado | Faltan las migraciones, o `0004_views.sql` no corrió |
 | Los chips no cambian de color solos | Realtime apagado para `listings` (paso 3, Realtime) |
 | `Falta configurar Supabase` en pantalla | No existe `.env`, o el deploy no trae los secrets |
+
+
+# Siguientes pasos
+- Colocar un disclaimer al inicio sobre el uso de datos sensibles

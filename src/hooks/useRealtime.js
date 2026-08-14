@@ -6,8 +6,8 @@ import { supabase } from '../lib/supabase.js'
 
 // Un solo canal para todo. listings mueve los colores de los chips para
 // cualquiera que este mirando; notifications enciende la campana del Peer
-// que corresponde. El RLS ya limita notifications a las propias, asi que el
-// filtro por peer_id es para ahorrar trafico, no para ocultar nada.
+// que corresponde. El RLS ya limita notifications a las propias, así que el
+// filtro por peer_id es para ahorrar tráfico, no para ocultar nada.
 export function useRealtime({ peerId, onListings, onNotification }) {
   useEffect(() => {
     if (!peerId) return
@@ -24,8 +24,8 @@ export function useRealtime({ peerId, onListings, onNotification }) {
       )
       .subscribe()
 
-    // Volver a la pestana despues de un rato: recarga por si el socket se
-    // durmio mientras la pantalla estaba apagada.
+    // Volver a la pestaña después de un rato: recarga por si el socket se
+    // durmió mientras la pantalla estaba apagada.
     const onVisible = () => {
       if (document.visibilityState === 'visible') {
         onListings?.()

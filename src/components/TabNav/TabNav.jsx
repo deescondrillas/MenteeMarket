@@ -1,24 +1,28 @@
-// v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code
+// v3.0.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code
+
+import { HiShoppingCart } from 'react-icons/hi2'
+import { IoPeople, IoPersonCircleSharp } from 'react-icons/io5'
 
 import './TabNav.css'
 
 const TABS = [
-  { key: 'market', label: 'Market' },
-  { key: 'mentees', label: 'Mis mentees' },
-  { key: 'profile', label: 'Perfil' },
+  { key: 'mentees', label: 'Mentees', Icon: IoPeople },
+  { key: 'market', label: 'Market', Icon: HiShoppingCart },
+  { key: 'profile', label: 'Perfil', Icon: IoPersonCircleSharp },
 ]
 
 export default function TabNav({ active, onChange }) {
   return (
     <nav className="tab-nav" aria-label="Secciones">
-      {TABS.map((tab) => (
+      {TABS.map(({ key, label, Icon }) => (
         <button
-          key={tab.key}
-          className={`tab${tab.key === active ? ' active' : ''}`}
-          onClick={() => onChange(tab.key)}
-          aria-current={tab.key === active ? 'page' : undefined}
+          key={key}
+          className={`tab${key === active ? ' active' : ''}`}
+          onClick={() => onChange(key)}
+          aria-current={key === active ? 'page' : undefined}
         >
-          {tab.label}
+          <Icon className="tab-icon" aria-hidden="true"/>
+          <span className="tab-label">{label}</span>
         </button>
       ))}
     </nav>

@@ -1,19 +1,107 @@
-/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+/* v3.0.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code */
 
-.chip-detail-body .data-list {
-  border: 1px solid var(--border);
-  background: var(--bg);
-  border-radius: 10px;
-  padding: 14px;
+/* Los datos del Peer los pinta .data-list en theme.css: una sola caja con
+   relleno y las filas separadas por un pelo de línea. Aquí ya no hace falta
+   otra tarjeta con borde dentro del panel del modal. */
+
+/* ---------------------------------------------------------- la tarjeta */
+
+/* Todo el brillo sale de --glow, y --glow sale de la comunidad del Mentee:
+   es el mismo --c y el mismo color-mix que ya usan .community-pill y el
+   tinte del chip. Sin comunidad cae en el acento y la tarjeta se ve igual
+   de viva, solo que azul.
+
+   El halo se queda: es color de la comunidad, no profundidad fingida, y es
+   lo único que en toda la app tiene permiso de brillar. */
+.mentee-card {
+  --glow: var(--c, var(--accent));
+
+  box-shadow: 0 0 40px -12px color-mix(in oklab, var(--glow) 38%, transparent);
+  border: 1px solid color-mix(in oklab, var(--glow) 28%, transparent);
+  background:
+    radial-gradient(120% 78% at 50% 0%, color-mix(in oklab, var(--glow) 13%, transparent), transparent 72%),
+    var(--surface-2);
+  border-radius: var(--r-lg);
+  flex-direction: column;
+  padding: 22px 16px 18px;
+  align-items: center;
+  text-align: center;
+  display: flex;
 }
 
+/* Semitransparente a propósito: es un retrato que nadie subió, no un dato.
+   El drop-shadow le da el mismo halo que al borde. */
+.mentee-card-avatar {
+  filter: drop-shadow(0 0 16px color-mix(in oklab, var(--glow) 50%, transparent));
+  color: color-mix(in oklab, var(--glow) 52%, transparent);
+  margin-bottom: 10px;
+  flex-shrink: 0;
+  height: 72px;
+  width: 72px;
+}
+
+.mentee-card-id {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.3px;
+  color: var(--text-h);
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.mentee-card-name {
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  margin-top: 2px;
+  font-size: 14px;
+}
+
+.mentee-card .community-pill { margin-top: 10px; }
+
+/* El teléfono va debajo de una línea del mismo color, no en una caja aparte:
+   sigue siendo parte de la tarjeta. */
+.mentee-card-data {
+  border-top: 1px solid color-mix(in oklab, var(--glow) 22%, transparent);
+  background: transparent;
+  border-radius: 0;
+  margin-top: 16px;
+  width: 100%;
+}
+
+/* Ya separada por la línea de arriba: la fila no necesita su propio relleno
+   lateral ni el separador que llevan las listas sueltas. */
+.mentee-card-data .data-row { padding: 12px 0 0; }
+.mentee-card-data .data-row::before { display: none; }
+
+/* Acciones sobre la publicación: en fila, chicas, debajo de la tarjeta. Las
+   del cruce viven en .chip-detail-actions y esas sí van a lo ancho. */
+.mentee-card-tools {
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  display: flex;
+  gap: 8px;
+}
+
+.mentee-card-tools .btn-small {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+}
+
+/* Ya reportado: el botón se queda a la vista, apagado, para que se note que
+   el aviso ya salió y no haya que intentarlo de nuevo. */
+.mentee-card-tools .btn-small:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* En minúsculas, como los encabezados de grupo de los ajustes de iOS. */
 .chip-detail-heading {
   color: var(--text-muted);
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  margin: 18px 0 8px;
-  font-weight: 700;
-  font-size: 11px;
+  margin: 20px 0 8px;
+  font-weight: 500;
+  font-size: 13px;
 }
 
 .chip-detail-actions {
@@ -25,13 +113,19 @@
 
 /* 430px — large phones */
 @media (min-width: 430px) {
-  .chip-detail-body .data-list { padding: 16px; }
+  .mentee-card { padding: 26px 20px 20px; }
+  .mentee-card-avatar { height: 80px; width: 80px; }
+  .mentee-card-id { font-size: 22px; }
+  .mentee-card-name { font-size: 15px; }
 }
 
 /* 768px — tablets */
 @media (min-width: 768px) {
-  .chip-detail-body .data-list { padding: 18px 20px; }
-  .chip-detail-heading { font-size: 12px; margin-top: 20px; }
+  .chip-detail-heading { font-size: 14px; margin-top: 22px; }
+  .mentee-card { padding: 30px 24px 22px; }
+  .mentee-card-avatar { height: 88px; width: 88px; }
+  .mentee-card-id { font-size: 24px; }
+  .mentee-card-name { font-size: 16px; }
 }
 
 /* 1024px — desktop */

@@ -1,12 +1,29 @@
-/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+/* v3.0.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code */
 
-.profile-data {
-  border: 1px solid var(--border);
-  background: var(--surface);
-  border-radius: 10px;
-  margin: 16px 0 20px;
-  padding: 14px;
+/* El encabezado toma el color de la comunidad como un lavado suave: el
+   nombre siempre va al lado, el color nunca informa solo. */
+.profile-head {
+  justify-content: space-between;
+  border-radius: var(--r-md);
+  align-items: center;
+  flex-wrap: wrap;
+  display: flex;
+  gap: 10px;
 }
+
+/* Solo el lavado de color, sin el filo de la izquierda: el nombre de la
+   comunidad ya va al lado en su pill. */
+.profile-head.has-community {
+  background: linear-gradient(100deg, color-mix(in oklab, var(--c) 16%, transparent), transparent 72%);
+  margin: -10px -12px 2px;
+  padding: 10px 12px;
+}
+
+.profile-head .section-title { margin: 0; }
+
+/* .data-list ya trae la caja, el relleno y los separadores: aquí solo el
+   aire de alrededor. */
+.profile-data { margin: 16px 0 20px; }
 
 .profile-saved {
   color: var(--matched);
@@ -20,17 +37,11 @@
 
 /* 430px — large phones */
 @media (min-width: 430px) {
-  .profile-data { padding: 16px; }
   .profile-saved { font-size: 14px; }
 }
 
 /* 768px — tablets */
 @media (min-width: 768px) {
-  .profile-data { padding: 18px 20px; margin: 20px 0 24px; }
+  .profile-data { margin: 20px 0 24px; }
   .profile-signout { margin-top: 28px; width: auto; padding: 12px 24px; }
-}
-
-/* 1024px — desktop */
-@media (min-width: 1024px) {
-  .profile-data { padding: 20px 24px; }
 }

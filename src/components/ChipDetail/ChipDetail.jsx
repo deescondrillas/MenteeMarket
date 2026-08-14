@@ -1,9 +1,13 @@
-// v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code
+// v3.1.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code
 
+import { IoPersonCircleOutline } from 'react-icons/io5'
+
+import { communityStyle } from '../../lib/communities.js'
+import { formatPhone } from '../../lib/phone.js'
 import './ChipDetail.css'
 
-// Los digitos con lada de Mexico por defecto, para que el enlace de
-// WhatsApp funcione con un numero escrito como "55 1234 5678".
+// Los dígitos con lada de México por defecto, para que el enlace de
+// WhatsApp funcione con un número guardado como "5512345678".
 function waLink(phone) {
   const digits = String(phone ?? '').replace(/[^0-9]/g, '')
   if (!digits) return null
@@ -22,24 +26,38 @@ function Row({ label, value, href }) {
   )
 }
 
-// El detalle completo de un chip: el Mentee arriba, el Peer que lo publico
-// abajo. El telefono del Mentee solo existe si el chip es una oferta.
-export default function ChipDetail({ menteeUniId, menteeName, menteePhone, peerName, peerUniId, peerPhone, peerLabel = 'Peer', children }) {
+// El detalle completo de un chip: el Mentee arriba, en una tarjeta que toma
+// prestado el color de su comunidad, y el Peer que lo publicó abajo. El
+// teléfono del Mentee solo existe si el chip ofrece el contacto.
+//
+// tools son las acciones sobre la publicación (editar, reportar); children,
+// las del cruce. Van separadas porque no significan lo mismo ni pesan igual.
+export default function ChipDetail({ menteeUniId, menteeName, menteePhone, menteeCommunity, peerName, peerUniId, peerPhone, peerCommunity, peerLabel = 'Peer', tools, children }) {
   return (
     <div className="chip-detail-body">
-      <ul className="data-list">
-        <Row label="Matricula" value={menteeUniId}/>
-        <Row label="Mentee" value={menteeName}/>
-        <Row label="Telefono" value={menteePhone} href={waLink(menteePhone)}/>
-      </ul>
+      <article className="mentee-card" style={communityStyle(menteeCommunity)}>
+        <IoPersonCircleOutline className="mentee-card-avatar" aria-hidden="true"/>
+        <p className="mentee-card-id">{menteeUniId}</p>
+        <p className="mentee-card-name">{menteeName}</p>
+        {menteeCommunity && <span className="community-pill">{menteeCommunity}</span>}
+
+        {menteePhone && (
+          <ul className="data-list mentee-card-data">
+            <Row label="Teléfono" value={formatPhone(menteePhone)} href={waLink(menteePhone)}/>
+          </ul>
+        )}
+      </article>
+
+      {tools && <div className="mentee-card-tools">{tools}</div>}
 
       {peerUniId && (
         <>
           <p className="chip-detail-heading">{peerLabel}</p>
           <ul className="data-list">
             <Row label="Nombre" value={peerName}/>
-            <Row label="Matricula" value={peerUniId}/>
-            <Row label="WhatsApp" value={peerPhone} href={waLink(peerPhone)}/>
+            <Row label="Matrícula" value={peerUniId}/>
+            <Row label="Comunidad" value={peerCommunity}/>
+            <Row label="WhatsApp" value={formatPhone(peerPhone)} href={waLink(peerPhone)}/>
           </ul>
         </>
       )}

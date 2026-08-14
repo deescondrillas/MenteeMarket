@@ -13,13 +13,13 @@ export default function SearchBar({ value, onChange }) {
         type="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder="Busca por matricula o nombre"
+        placeholder="Matrícula o nombre"
         aria-label="Buscar un Mentee en el market"
         autoComplete="off"
         enterKeyHint="search"
       />
       {value && (
-        <button className="search-clear" onClick={() => onChange('')} aria-label="Limpiar busqueda">
+        <button className="search-clear" onClick={() => onChange('')} aria-label="Limpiar búsqueda">
           <MdClose size={18} aria-hidden="true"/>
         </button>
       )}

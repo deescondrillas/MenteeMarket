@@ -1,10 +1,11 @@
-// v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code
+// v2.1.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code
 
 import { useCallback, useState } from 'react'
 
 import { closeMatch } from './services/listings.js'
 import { isConfigured } from './lib/supabase.js'
 import { useAuth } from './hooks/useAuth.js'
+import { useCommunityTheme } from './hooks/useCommunityTheme.js'
 import { useMarket } from './hooks/useMarket.js'
 import { useNotifications } from './hooks/useNotifications.js'
 import { useRealtime } from './hooks/useRealtime.js'
@@ -21,10 +22,17 @@ export default function App() {
   const { status, session, profile, error, refreshProfile, clearError } = useAuth()
   const signedIn = status === 'ready'
 
-  // Sin telefono no se puede publicar, asi que la primera vez el Peer entra
-  // directo a su perfil en vez de a un Market donde todo le fallaria.
+  // Sin teléfono no se puede publicar, así que la primera vez el Peer entra
+  // directo a su perfil en vez de a un Market donde todo le fallaría.
   const [tab, setTab] = useState('market')
   const [inbox, setInbox] = useState(false)
+
+  // El acento de la app es el color de la comunidad del Peer. Mientras está
+  // en su perfil manda lo que tiene elegido en el selector, aunque todavía no
+  // lo guarde: así ve de qué color le va a quedar antes de decidir. Al salir
+  // del perfil, Profile avisa con null y vuelve lo guardado.
+  const [pickedCommunity, setPickedCommunity] = useState(null)
+  useCommunityTheme(pickedCommunity ?? profile?.community)
 
   const { market, myMentees, loading, error: marketError, reload } = useMarket(signedIn)
   const notifications = useNotifications(signedIn)
@@ -54,7 +62,7 @@ export default function App() {
         <h1>MenteeMarket</h1>
         <p className="form-error">
           Falta configurar Supabase. Copia <strong>.env.example</strong> a{' '}
-          <strong>.env</strong> y llena las dos variables.
+          <strong>.env</strong> y completa las dos variables.
         </p>
       </main>
     )
@@ -75,12 +83,11 @@ export default function App() {
     <>
       <div className="sticky-top">
         <Header unread={notifications.unread} onOpenNotifications={openInbox}/>
-        {!needsPhone && <TabNav active={activeTab} onChange={setTab}/>}
       </div>
 
       {needsPhone && (
         <p className="warning-banner" role="alert">
-          Agrega tu telefono para poder publicar
+          Agrega tu teléfono para poder publicar.
         </p>
       )}
 
@@ -96,11 +103,17 @@ export default function App() {
         )}
 
         {activeTab === 'profile' && (
-          <Profile profile={profile} onSaved={refreshProfile}/>
+          <Profile profile={profile} onSaved={refreshProfile} onPick={setPickedCommunity}/>
         )}
 
         <div className="scroll-tail"/>
       </main>
+
+      {/* La nav va después del main a propósito. Abajo de 500px es la barra
+          del pie, así que el orden del DOM es el mismo que el de la pantalla
+          y el tabulador recorre la app como se ve. De 500px para arriba el
+          CSS la sube a pegarse al encabezado (ver el orden en index.css). */}
+      {!needsPhone && <TabNav active={activeTab} onChange={setTab}/>}
 
       <NotificationCenter
         open={inbox}

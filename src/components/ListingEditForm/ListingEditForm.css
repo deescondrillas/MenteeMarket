@@ -1,0 +1,10 @@
+/* v1.0.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code */
+
+/* .listing-form la comparte con NewListingForm: es el mismo tipo de forma
+   y sus márgenes ya están resueltos ahí.
+
+   Separado del botón de guardar: eliminar no es la acción de al lado, es la
+   que hay que buscar a propósito. */
+.listing-form-delete {
+  margin-top: 10px;
+}

@@ -1,16 +1,20 @@
-// v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code
+// v2.2.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code
 
 import { useState } from 'react'
 
-import { closeMatch, rejectMatch } from '../../services/listings.js'
+import { FiEdit3 } from 'react-icons/fi'
+
+import { WANTED, closeMatch, deleteListing, rejectMatch } from '../../services/listings.js'
 import ChipDetail from '../ChipDetail/ChipDetail.jsx'
 import Chip from '../Chip/Chip.jsx'
+import { formatPhone } from '../../lib/phone.js'
 import ConfirmDialog from '../ConfirmDialog/ConfirmDialog.jsx'
+import ListingEditForm from '../ListingEditForm/ListingEditForm.jsx'
 import Modal from '../Modal/Modal.jsx'
 import './MyMentees.css'
 
-// Estos chips no desaparecen nunca: son la historia de cada Mentee que has
-// pedido. Azul cuando ya traen telefono, gris mientras sigues buscando.
+// Estos chips no desaparecen nunca: son la historia de cada Mentee cuyo
+// contacto has solicitado. Azul cuando ya traen teléfono, gris mientras no.
 function toneFor(item) {
   if (item.mentee_phone) return 'resolved'
   return item.listing_status === 'closed' ? 'closed' : 'neutral'
@@ -19,34 +23,48 @@ function toneFor(item) {
 function statusFor(item) {
   if (item.match_status === 'open') return 'Cruzado'
   if (item.match_status === 'closed') return 'Resuelto'
-  return 'Sigo buscando'
+  return 'Pendiente'
 }
 
 export default function MyMentees({ myMentees, loading, onChanged }) {
   const [detail, setDetail] = useState(null)
   const [closing, setClosing] = useState(null)
   const [rejecting, setRejecting] = useState(null)
+  const [editing, setEditing] = useState(null)
+  const [deleting, setDeleting] = useState(null)
 
   const afterChange = async () => {
     setDetail(null)
+    setEditing(null)
     await onChanged()
   }
+
+  // Estos chips son siempre peticiones propias, así que nunca traen teléfono
+  // que corregir. Y solo se editan mientras siguen abiertas: en cuanto se
+  // cruzan, quien manda es cerrar o marcar el dato como incorrecto.
+  const toolsFor = (item) => item.listing_status !== 'open' ? null : (
+    <button
+      className="btn-small"
+      onClick={() => { setEditing(item); setDetail(null) }}
+    >
+      <FiEdit3 size={15} aria-hidden="true"/>
+      Editar
+    </button>
+  )
 
   return (
     <>
       <div className="view-pad">
-        <h2 className="section-title">Mis mentees</h2>
+        <h2 className="section-title">Mis Mentees</h2>
         <p className="hint">
-          Cada Mentee que has pedido. El chip se queda aqui para siempre y se
-          pone azul con su telefono cuando alguien lo ofrece.
+          Contactos que he solicitado
         </p>
 
         {loading && <p className="empty-state">Cargando...</p>}
 
         {!loading && myMentees.length === 0 && (
           <p className="empty-state">
-            Aun no has pedido a ningun Mentee. Publica uno desde el Market con
-            el boton +.
+            Publica una solicitud desde el Market con el botón +
           </p>
         )}
 
@@ -56,16 +74,17 @@ export default function MyMentees({ myMentees, loading, onChanged }) {
               key={item.listing_id}
               uniId={item.mentee_uni_id}
               name={item.mentee_name}
+              community={item.mentee_community}
               tone={toneFor(item)}
               status={statusFor(item)}
-              detail={item.mentee_phone}
+              detail={formatPhone(item.mentee_phone)}
               onOpen={() => setDetail(item)}
             >
               {item.match_status === 'open' && (
                 <>
-                  <button className="btn-small" onClick={() => setClosing(item)}>Ya tengo los datos</button>
+                  <button className="btn-small" onClick={() => setClosing(item)}>Ya recibí los datos</button>
                   <button className="btn-small btn-small-danger" onClick={() => setRejecting(item)}>
-                    El dato no servia
+                    El dato es incorrecto
                   </button>
                 </>
               )}
@@ -80,23 +99,27 @@ export default function MyMentees({ myMentees, loading, onChanged }) {
             menteeUniId={detail.mentee_uni_id}
             menteeName={detail.mentee_name}
             menteePhone={detail.mentee_phone}
-            peerLabel="Peer que lo ofrecio"
+            menteeCommunity={detail.mentee_community}
+            peerLabel="Peer que compartió el contacto"
             peerName={detail.offer_peer_name}
             peerUniId={detail.offer_peer_uni_id}
             peerPhone={detail.offer_peer_phone}
+            peerCommunity={detail.offer_peer_community}
+            tools={toolsFor(detail)}
           >
             {!detail.mentee_phone && (
               <p className="hint">
-                Sigue publicado en el Market. Te avisamos en cuanto alguien lo ofrezca.
+                Tu solicitud sigue publicada en el Market. Te avisaremos en cuanto
+                alguien comparta el contacto.
               </p>
             )}
             {detail.match_status === 'open' && (
               <>
                 <button className="btn btn-primary" onClick={() => setClosing(detail)}>
-                  Ya tengo los datos
+                  Ya recibí los datos
                 </button>
                 <button className="btn btn-danger" onClick={() => setRejecting(detail)}>
-                  El dato no servia
+                  El dato es incorrecto
                 </button>
               </>
             )}
@@ -106,23 +129,59 @@ export default function MyMentees({ myMentees, loading, onChanged }) {
 
       <ConfirmDialog
         open={Boolean(closing)}
-        title="Cerrar interaccion"
-        question="Seguro que quieres cerrar esta interaccion?"
-        detail="Los dos chips salen del Market. Este se queda aqui con el telefono."
-        confirmLabel="Si, ya los tengo"
+        title="Cerrar interacción"
+        question="¿Seguro que quieres cerrar esta interacción?"
+        detail="Los dos chips salen del Market. Este permanece aquí con el teléfono."
+        confirmLabel="Sí, ya los recibí"
         onConfirm={async () => { await closeMatch(closing.match_id); await afterChange() }}
         onClose={() => setClosing(null)}
       />
 
       <ConfirmDialog
         open={Boolean(rejecting)}
-        title="El dato no era correcto"
-        question="Marcar este telefono como incorrecto?"
-        detail="La oferta se retira del Market con todo y telefono, se le avisa al Peer que la publico, y tu chip vuelve a quedar como 'sigo buscando'."
-        confirmLabel="Si, el dato no servia"
+        title="Dato incorrecto"
+        question="¿Marcar este teléfono como incorrecto?"
+        detail="La publicación se retira del Market junto con el teléfono, se notifica al Peer que la publicó y tu chip vuelve a quedar como 'Pendiente'."
+        confirmLabel="Sí, el dato es incorrecto"
         tone="danger"
         onConfirm={async () => { await rejectMatch(rejecting.match_id); await afterChange() }}
         onClose={() => setRejecting(null)}
+      />
+
+      <Modal
+        open={Boolean(editing)}
+        title="Editar solicitud"
+        onClose={() => setEditing(null)}
+      >
+        {editing && (
+          <ChipDetail
+            menteeUniId={editing.mentee_uni_id}
+            menteeName={editing.mentee_name}
+            menteeCommunity={editing.mentee_community}
+          >
+            <ListingEditForm
+              key={editing.listing_id}
+              listingId={editing.listing_id}
+              kind={WANTED}
+              uniId={editing.mentee_uni_id}
+              name={editing.mentee_name}
+              community={editing.mentee_community}
+              onDone={afterChange}
+              onDelete={() => setDeleting(editing)}
+            />
+          </ChipDetail>
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        title="Eliminar solicitud"
+        question="¿Seguro que quieres eliminar esta solicitud?"
+        detail="El chip sale del Market y de esta lista. Puedes volver a solicitar el contacto cuando quieras."
+        confirmLabel="Sí, eliminarla"
+        tone="danger"
+        onConfirm={async () => { await deleteListing(deleting.listing_id); await afterChange() }}
+        onClose={() => setDeleting(null)}
       />
     </>
   )

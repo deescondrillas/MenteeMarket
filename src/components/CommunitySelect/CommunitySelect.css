@@ -1,0 +1,37 @@
+/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+
+.community-input {
+  align-items: center;
+  position: relative;
+  display: flex;
+}
+
+/* Sin comunidad el punto se queda gris: no hay color que mentir. */
+.community-dot {
+  background: var(--c, var(--border-top));
+  transition: background var(--dur-sm);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  position: absolute;
+  pointer-events: none;
+  flex-shrink: 0;
+  height: 12px;
+  width: 12px;
+  left: 13px;
+}
+
+.community-field select {
+  padding-left: 34px;
+  appearance: none;
+}
+
+/* La flechita, dibujada aparte para no depender del control del sistema. */
+.community-input::after {
+  border-top: 5px solid var(--text-muted);
+  border-right: 4px solid transparent;
+  border-left: 4px solid transparent;
+  pointer-events: none;
+  position: absolute;
+  content: '';
+  right: 14px;
+}

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { fetchMarket, fetchMyMentees } from '../services/listings.js'
 
-// Market y "Mis mentees" se recargan juntos: cerrar un cruce mueve los dos,
+// Market y "Mis Mentees" se recargan juntos: cerrar un cruce mueve los dos,
 // y traerlos en paralelo evita que una pantalla quede desfasada de la otra.
 export function useMarket(enabled) {
   const [market, setMarket] = useState([])
@@ -24,7 +24,7 @@ export function useMarket(enabled) {
   }, [])
 
   // Carga inicial. El guardia alive evita que una respuesta lenta pise a
-  // una recarga posterior si el Peer cierra sesion mientras tanto.
+  // una recarga posterior si el Peer cierra sesión mientras tanto.
   useEffect(() => {
     if (!enabled) return undefined
     let alive = true
@@ -35,7 +35,7 @@ export function useMarket(enabled) {
     return () => { alive = false }
   }, [enabled, apply, fail])
 
-  // Recarga a mano: despues de publicar, cerrar o rechazar, y cada vez que
+  // Recarga a mano: después de publicar, cerrar o rechazar, y cada vez que
   // Realtime avisa de un cambio.
   const reload = useCallback(async () => {
     if (!enabled) return

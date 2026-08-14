@@ -1,18 +1,18 @@
-/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+/* v3.0.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code */
 
 .search-bar {
-  transition: border-color 0.15s;
-  border: 2px solid var(--border);
-  background: var(--bg);
+  transition: border-color var(--dur-sm), background var(--dur-sm);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: var(--fill);
   align-items: center;
-  border-radius: 10px;
   padding: 0 10px;
   min-height: 44px;
   display: flex;
   gap: 8px;
 }
 
-.search-bar:focus-within { border-color: var(--accent); }
+.search-bar:focus-within { border-color: var(--accent); background: var(--fill-strong); }
 
 .search-icon {
   color: var(--text-muted);
@@ -33,7 +33,7 @@
 .search-input::-webkit-search-cancel-button { display: none; }
 
 .search-clear {
-  transition: color 0.15s;
+  transition: color var(--dur-sm);
   color: var(--text-muted);
   align-items: center;
   flex-shrink: 0;

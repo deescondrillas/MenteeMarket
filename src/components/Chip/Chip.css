@@ -1,4 +1,4 @@
-/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+/* v2.1.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code */
 
 .chip-item {
   flex-direction: column;
@@ -6,25 +6,31 @@
   gap: 6px;
 }
 
-/* El borde mide 2px en todos los estados: al cambiar de color nada se
-   mueve de lugar. */
+/* Los chips no llevan backdrop-filter a propósito: son una lista larga que
+   hace scroll y cada capa desenfocada cuesta cuadros. Un relleno translúcido
+   con el borde de arriba más claro se ve igual sobre este fondo.
+   El borde mide 1px en todos los estados: al cambiar de color nada se mueve. */
 .chip {
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
-  border: 2px solid var(--border);
-  background: var(--surface);
+  transition: border-color var(--dur-sm), background var(--dur-sm), color var(--dur-sm);
+  border-top-color: var(--border-top);
+  border: 1px solid var(--border);
+  background: var(--glass);
+  border-radius: var(--r-md);
   flex-direction: column;
-  border-radius: 10px;
   color: var(--text);
   text-align: left;
+  padding: 11px 13px;
   min-height: 48px;
-  padding: 10px 12px;
   cursor: pointer;
   display: flex;
   width: 100%;
   gap: 2px;
 }
 
-.chip:hover { border-color: var(--accent-border); }
+.chip:hover {
+  border-color: var(--accent-border);
+  background: var(--glass-hover);
+}
 
 .chip-head {
   justify-content: space-between;
@@ -34,8 +40,9 @@
 }
 
 .chip-id {
-  letter-spacing: 0.2px;
+  font-variant-numeric: tabular-nums;
   color: var(--text-h);
+  letter-spacing: 0.2px;
   font-weight: 700;
   font-size: 15px;
 }
@@ -43,46 +50,83 @@
 .chip-name {
   color: var(--text-muted);
   overflow-wrap: anywhere;
-  line-height: 1.3;
+  line-height: 1.35;
   font-size: 13px;
+}
+
+.chip-community {
+  align-self: flex-start;
+  margin-top: 5px;
 }
 
 .chip-detail {
+  font-variant-numeric: tabular-nums;
   color: var(--text-h);
   font-weight: 600;
   font-size: 13px;
-  margin-top: 2px;
+  margin-top: 3px;
 }
 
+/* En minúsculas: las versalitas con tracking gritaban más de lo que informan. */
 .chip-status {
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
   white-space: nowrap;
-  font-weight: 700;
+  font-weight: 600;
   flex-shrink: 0;
-  font-size: 10px;
+  font-size: 11px;
+}
+
+/* La comunidad vive en el tinte de fondo y en el pill con su nombre. El filo
+   de color a la izquierda se quitó: era el acento de borde de Material y
+   además repetía por tercera vez lo que ya dicen el tinte y el pill.
+   El tinte solo entra cuando el chip no trae un estado que pintar: el estado
+   (cruzado, resuelto) manda, porque significa algo. */
+.chip-neutral.has-community {
+  background: color-mix(in oklab, var(--c) 9%, var(--glass));
+}
+
+.chip-neutral.has-community:hover {
+  background: color-mix(in oklab, var(--c) 15%, var(--glass));
+  border-color: var(--border-top);
 }
 
 /* Cruzado: los dos chips, en las dos columnas, al mismo tiempo. */
 .chip-matched {
-  border-color: var(--matched);
+  border-color: var(--matched-border);
   background: var(--matched-bg);
 }
-.chip-matched:hover { border-color: var(--matched); }
+.chip-matched:hover { border-color: var(--matched); background: var(--matched-bg); }
 .chip-matched .chip-status { color: var(--matched); }
 
-/* Ya tengo el telefono: el azul de "Mis mentees". */
+/* Ya tengo el teléfono: el azul de "Mis mentees". */
 .chip-resolved {
-  border-color: var(--resolved);
+  border-color: var(--resolved-border);
   background: var(--resolved-bg);
 }
-.chip-resolved:hover { border-color: var(--resolved); }
+.chip-resolved:hover { border-color: var(--resolved); background: var(--resolved-bg); }
 .chip-resolved .chip-status,
 .chip-resolved .chip-detail { color: var(--resolved); }
 
-/* Mio, en el market: se distingue de los ajenos sin gritar. */
+/* Mío, en el market: se distingue de los ajenos sin gritar. */
 .chip-mine { border-color: var(--accent-border); }
 .chip-mine .chip-status { color: var(--accent); }
+
+/* Reportado: un Peer dice que el dato no cuadra. Se marca el borde y se pone
+   la etiqueta, pero el chip sigue en su lugar: quien lo corrige es su dueño,
+   nadie más. Es lo único que puede pintar el borde por encima del estado. */
+.chip-flagged { border-color: rgba(255, 138, 138, 0.45); }
+.chip-flagged:hover { border-color: var(--danger); }
+
+.chip-flag {
+  color: var(--danger);
+  white-space: nowrap;
+  align-items: center;
+  margin-left: auto;
+  font-weight: 600;
+  flex-shrink: 0;
+  font-size: 11px;
+  display: flex;
+  gap: 4px;
+}
 
 .chip-closed { opacity: 0.45; }
 
@@ -96,11 +140,12 @@
 
 /* 430px — large phones */
 @media (min-width: 430px) {
-  .chip { padding: 12px 14px; }
+  .chip { padding: 13px 15px; }
   .chip-id { font-size: 16px; }
   .chip-name { font-size: 14px; }
   .chip-detail { font-size: 14px; }
-  .chip-status { font-size: 11px; }
+  .chip-status { font-size: 12px; }
+  .chip-flag { font-size: 11px; }
 }
 
 /* 768px — tablets */
@@ -112,6 +157,6 @@
 
 /* 1024px — desktop */
 @media (min-width: 1024px) {
-  .chip { padding: 14px 16px; }
+  .chip { padding: 15px 17px; }
   .chip-id { font-size: 18px; }
 }

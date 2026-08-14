@@ -1,48 +1,73 @@
-/* v1.0.4 | 2026-07-01 | Franco De Escondrillas · ft Claude Code */
+/* v3.1.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code */
 
+/* Un solo tema: grafito. El color de verdad lo pone la comunidad de cada
+   Mentee, así que la base tiene que quedarse callada. */
 :root {
-  --accent-border: rgba(00, 55, 128, 0.5);
-  --accent-bg: rgba(00, 55, 128, 0.1);
-  --accent: rgb(00, 55, 128);
-  --success: #006EFF;
-  
-  --shadow: rgba(0, 0, 0, 0.08) 0 2px 8px;
-  --surface: #F7F5ED;
-  --border: #E8E0C9;
-  --bg: #FCFBF8;
+  /* --accent es la única pieza que se mueve: la comunidad del Peer la
+     reescribe en el <html> (ver useCommunityTheme). Todo lo demás sale de
+     ella con color-mix, así que un solo hex retiñe la app entera.
+     Sin comunidad se queda en el azul de siempre. */
+  --accent: #5DADFF;
 
-  --text-muted: #7A7380;
-  --text-h: #08060D;
-  --text: #3D3540;
-  
+  --accent-border: color-mix(in srgb, var(--accent) 40%, transparent);
+  --accent-bg: color-mix(in srgb, var(--accent) 12%, transparent);
+  --accent-halo: color-mix(in srgb, var(--accent) 10%, transparent);
+
+  /* La tinta de un botón lleno: el mismo tono, casi negro. Fijar un azul
+     oscuro aquí dejaba un borde frío dentro del botón rosa o ámbar.
+     Al 20% el peor de los ocho casos queda en 6.2:1 sobre su relleno. */
+  --accent-ink: color-mix(in oklab, var(--accent) 20%, #06080C);
+
+  --success: #3BC289;
+
+  /* El cristal: fondo casi transparente y el borde de arriba más claro, como
+     si la luz cayera desde arriba. Tomado de ../ILO. */
+  --glass: rgba(255, 255, 255, 0.045);
+  --glass-hover: rgba(255, 255, 255, 0.075);
+  --border-top: rgba(255, 255, 255, 0.16);
+  --border: rgba(255, 255, 255, 0.09);
+
+  /* Rellenos de control. Sobre fondo oscuro un control se ACLARA, nunca se
+     oscurece: un hueco más negro que el panel que lo contiene es justo lo que
+     hace ver una caja dentro de otra. */
+  --fill-strong: rgba(255, 255, 255, 0.14);
+  --surface-2: rgba(255, 255, 255, 0.05);
+  --fill: rgba(255, 255, 255, 0.06);
+
+  --surface: #16181D;
+  --bg-lift: #14161A;
+  --bg: #0E0F12;
+
+  --text-muted: #9A9AA4;
+  --text-h: #F2F3F5;
+  --text: #C9CBD1;
+
+  --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-md: 280ms;
+  --dur-sm: 150ms;
+
+  /* Escala de radios pensada para anidar: el radio de adentro es el de
+     afuera menos el padding que los separa. Una pista de 14 con 2 de padding
+     lleva una pastilla de 12, no de 8. */
+  --r-full: 999px;
+  --r-xl: 28px;
+  --r-lg: 20px;
+  --r-md: 14px;
+  --r-sm: 10px;
+  --r-xs: 8px;
+
+  --tabbar-h: 56px;
+
   --sans: 'Geist', system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   font: 16px/150% var(--sans);
-  letter-spacing: 0.16px;
   font-synthesis: none;
 
-  color-scheme: light dark;
+  color-scheme: dark;
   background: var(--bg);
   color: var(--text);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --accent-border: rgba(0, 110, 255, 0.4);
-    --accent-bg: rgba(0, 110, 255, 0.12);
-    --accent: rgb(0, 110, 255);
-    --success: #003780;
-    
-    --shadow: rgba(0, 0, 0, 0.3) 0 2px 8px;
-    --surface: #1A1B22;
-    --border: #2E303A;
-    --bg: #0F0F13;
-    
-    --text-muted: #8B8590;
-    --text-h: #F3F4F6;
-    --text: #C4BFCA;
-  }
 }
 
 *,
@@ -51,7 +76,15 @@
   box-sizing: border-box;
 }
 
+/* El cristal necesita algo que desenfocar: sin este fondo ambiental,
+   backdrop-filter sobre un color plano no se ve. */
 body {
+  background:
+    radial-gradient(60% 42% at 22% 0%, var(--accent-halo), transparent 70%),
+    radial-gradient(52% 38% at 88% 12%, rgba(120, 110, 160, 0.09), transparent 72%),
+    var(--bg);
+  background-attachment: fixed;
+  min-height: 100svh;
   margin: 0;
 }
 
@@ -65,20 +98,55 @@ body {
   display: flex;
 }
 
+/* -------------------------------------------------- orden de la columna */
+
+/* #root mide 100svh y no hace scroll: el único que scrollea es .app-view.
+   Entonces sus hijos ya están fijos por layout y basta con reordenarlos para
+   mover la nav. Abajo de 500px la nav va al final (barra inferior, como en
+   iOS); de ahí para arriba sube a pegarse al encabezado. */
+.sticky-top { order: 1; }
+.warning-banner { order: 3; }
+.app-view { order: 4; }
+.tab-nav { order: 5; }
+
+@media (min-width: 500px) {
+  .tab-nav { order: 2; }
+}
+
+/* --------------------------------------------------------------- cristal */
+
+/* Solo para el cromo (encabezado, nav, modales, login, FAB). Los chips NO lo
+   llevan: decenas de capas desenfocadas en una lista que hace scroll tiran
+   los cuadros por segundo en el teléfono. */
+.glass {
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border-top-color: var(--border-top);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--glass);
+  isolation: isolate;
+}
+
+/* Una sola familia. El contraste sale del peso, del tamaño y del tracking:
+   entre más grande el texto, más cerrado va, como en SF. */
 h1 {
-  letter-spacing: -0.5px;
+  font-family: var(--sans);
+  letter-spacing: -0.8px;
   color: var(--text-h);
   font-weight: 600;
-  font-size: 28px;
+  font-size: 26px;
   margin: 0 0 4px;
 }
 
+/* Sin padding: todos los h2 de la app llevan clase propia y este relleno los
+   dejaba fuera de la línea del texto que va debajo. */
 h2 {
-  letter-spacing: -0.5px;
+  letter-spacing: -0.4px;
   color: var(--text-h);
   font-weight: 600;
   margin: 0 0 4px;
-  padding: 10px;
+  padding: 0;
 }
 
 p {
@@ -99,9 +167,11 @@ button {
   padding: 0;
 }
 
+/* Sin sombra: un círculo opaco de acento sobre casi negro ya se separa por
+   contraste. Y con la nav abajo, el botón sube para no encimarse con ella. */
 .fab {
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  bottom: calc(var(--tabbar-h) + 16px + env(safe-area-inset-bottom));
+  transition: transform var(--dur-sm) var(--ease-apple);
   justify-content: center;
   align-items: center;
   border-radius: 50%;
@@ -109,46 +179,55 @@ button {
   position: absolute;
   display: flex;
   height: 56px;
-  bottom: 28px;
   z-index: 100;
-  right: 24px;
+  right: 20px;
   width: 56px;
 }
 
+.fab:active { transform: scale(0.92); }
 
-.fab:active {
-  transform: scale(0.92);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-}
-
-.fab--reset {
+.fab--reset,
+.fab--new {
   background: var(--accent);
-  color: #FFFFFF;
+  color: var(--accent-ink);
 }
 
 .fab--complete {
   background: var(--success);
-  color: #FFFFFF;
+  color: #06140E;
 }
 
 /* 430px — large phones */
 @media (min-width: 430px) {
-  h1 { font-size: 30px; }
+  h1 { font-size: 28px; }
+}
+
+/* 500px — la nav vuelve arriba y el FAB baja a su esquina */
+@media (min-width: 500px) {
+  .fab { bottom: 24px; }
 }
 
 /* 768px — tablets */
 @media (min-width: 768px) {
   #root { max-width: 640px; }
-  
-  .fab { height: 64px; width: 64px; }
-  h2 { padding: 14px 16px; }
-  h1 { font-size: 38px; }
+
+  .fab { height: 58px; width: 58px; right: 24px; }
+  h1 { font-size: 32px; }
 }
 
 /* 1024px — desktop */
 @media (min-width: 1024px) {
   #root { max-width: 760px; }
-  
-  .fab { height: 68px; width: 68px; }
-  h1 { font-size: 44px; }
+
+  .fab { height: 60px; width: 60px; }
+  h1 { font-size: 34px; }
+}
+
+/* Las esquinas de iOS no son arcos de círculo, son squircles: la curvatura
+   entra de forma continua y por eso se ven más suaves al mismo radio. Donde
+   el navegador no lo soporte, se quedan los arcos de siempre. */
+@supports (corner-shape: squircle) {
+  .btn, .btn-small, .chip, .data-list, .field input, .field select,
+  .fab, .glass, .login-box, .market-kind, .market-switch, .modal-panel,
+  .notif, .profile-data, .search-bar { corner-shape: squircle; }
 }

@@ -1,39 +1,22 @@
-/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+/* v3.1.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code */
 
 /* Tokens propios de MenteeMarket, encima de los de index.css.
    --matched  : un chip cruzado, en las dos columnas del market.
-   --resolved : un chip de "Mis mentees" que ya trae telefono (el azul).
+   --resolved : un chip de "Mis mentees" que ya trae teléfono (el azul).
    --danger   : rechazar una oferta equivocada. */
 :root {
-  --resolved-border: rgba(0, 110, 255, 0.45);
-  --resolved-bg: rgba(0, 110, 255, 0.12);
-  --resolved: #006EFF;
+  --resolved-border: rgba(93, 173, 255, 0.5);
+  --resolved-bg: rgba(93, 173, 255, 0.1);
+  --resolved: #5DADFF;
 
-  --matched-border: rgba(19, 138, 90, 0.45);
-  --matched-bg: rgba(19, 138, 90, 0.12);
-  --matched: #138A5A;
+  --matched-border: rgba(59, 194, 137, 0.5);
+  --matched-bg: rgba(59, 194, 137, 0.1);
+  --matched: #3BC289;
 
-  --danger-bg: rgba(176, 42, 42, 0.1);
-  --danger: #B02A2A;
+  --danger-bg: rgba(255, 138, 138, 0.12);
+  --danger: #FF8A8A;
 
-  --scrim: rgba(8, 6, 13, 0.55);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --resolved-border: rgba(93, 173, 255, 0.45);
-    --resolved-bg: rgba(93, 173, 255, 0.14);
-    --resolved: #5DADFF;
-
-    --matched-border: rgba(59, 194, 137, 0.4);
-    --matched-bg: rgba(59, 194, 137, 0.12);
-    --matched: #3BC289;
-
-    --danger-bg: rgba(255, 138, 138, 0.12);
-    --danger: #FF8A8A;
-
-    --scrim: rgba(0, 0, 0, 0.65);
-  }
+  --scrim: rgba(4, 5, 7, 0.72);
 }
 
 /* ------------------------------------------------------------ estructura */
@@ -53,9 +36,13 @@
 .app-view::-webkit-scrollbar-track { background: transparent; }
 .app-view::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
+/* El cromo de arriba es una sola pieza de cristal. La nav ya no vive aquí:
+   abajo de 500px se va al pie de la pantalla (ver el orden en index.css). */
 .sticky-top {
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-  background: var(--surface);
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  border-bottom: 1px solid var(--border);
+  background: rgba(14, 15, 18, 0.72);
   position: sticky;
   z-index: 10;
   top: 0;
@@ -63,22 +50,34 @@
 
 .view-pad { padding: 16px; }
 
-/* Deja que el ultimo chip pueda subir hasta arriba de la pantalla. */
-.scroll-tail { padding-bottom: 96px; }
+/* Deja que el último chip pueda subir hasta arriba de la pantalla. Con la
+   barra abajo, .app-view ya termina encima de ella: esto solo libra al FAB. */
+.scroll-tail { padding-bottom: 88px; }
 
-/* -------------------------------------------------------------- tipografia */
+.warning-banner {
+  border-bottom: 1px solid rgba(255, 209, 102, 0.22);
+  background: rgba(255, 209, 102, 0.1);
+  color: #FFD166;
+  padding: 10px 16px;
+  text-align: center;
+  font-weight: 500;
+  font-size: 13px;
+}
+
+/* -------------------------------------------------------------- tipografía */
 
 .section-title {
-  letter-spacing: -0.2px;
+  letter-spacing: -0.4px;
   color: var(--text-h);
   margin: 0 0 2px;
   font-weight: 600;
-  font-size: 17px;
+  font-size: 15px;
+  padding: 0;
 }
 
 .hint {
   color: var(--text-muted);
-  line-height: 1.4;
+  line-height: 1.45;
   font-size: 13px;
   margin: 0;
 }
@@ -87,21 +86,21 @@
   color: var(--text-muted);
   text-align: center;
   padding: 28px 16px;
-  line-height: 1.4;
+  line-height: 1.45;
   font-size: 13px;
 }
 
 /* --------------------------------------------------------------- botones */
 
 .btn {
-  transition: border-color 0.15s, background 0.15s, color 0.15s, opacity 0.15s;
-  border: 2px solid transparent;
+  transition: background var(--dur-sm), color var(--dur-sm), opacity var(--dur-sm);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
   justify-content: center;
-  border-radius: 10px;
   align-items: center;
   font-weight: 600;
-  min-height: 48px;
-  font-size: 15px;
+  min-height: 50px;
+  font-size: 16px;
   cursor: pointer;
   padding: 12px;
   display: flex;
@@ -111,34 +110,48 @@
 
 .btn:disabled { cursor: default; opacity: 0.35; }
 
-.btn-primary { background: var(--accent); color: #FFFFFF; }
+/* Un botón lleno no lleva contorno: el relleno ya es el borde. */
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
 .btn-primary:not(:disabled):hover { opacity: 0.88; }
 
 .btn-secondary {
   border-color: var(--border);
-  background: var(--surface);
+  background: var(--glass);
   color: var(--text);
 }
-.btn-secondary:not(:disabled):hover { border-color: var(--accent-border); }
+.btn-secondary:not(:disabled):hover {
+  border-color: var(--accent-border);
+  background: var(--glass-hover);
+}
 
 .btn-danger { background: var(--danger-bg); color: var(--danger); }
 .btn-danger:not(:disabled):hover { opacity: 0.8; }
 
-/* Boton chico, para acciones dentro de un chip o del encabezado. */
+/* Botón chico, para acciones dentro de un chip o del encabezado. */
 .btn-small {
-  transition: border-color 0.15s, background 0.15s, color 0.15s;
+  transition: border-color var(--dur-sm), background var(--dur-sm), color var(--dur-sm);
   border: 1px solid var(--accent-border);
+  border-radius: var(--r-sm);
   background: var(--accent-bg);
   color: var(--accent);
-  border-radius: 10px;
   white-space: nowrap;
-  padding: 6px 10px;
+  padding: 7px 11px;
   font-weight: 600;
   flex-shrink: 0;
   font-size: 13px;
   cursor: pointer;
 }
 .btn-small:hover { border-color: var(--accent); }
+
+.btn-small-danger {
+  border-color: rgba(255, 138, 138, 0.35);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+.btn-small-danger:hover { border-color: var(--danger); }
 
 .btn-row {
   flex-direction: column;
@@ -150,106 +163,157 @@
 
 .field {
   flex-direction: column;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
   display: flex;
-  gap: 4px;
+  gap: 6px;
 }
 
+/* En minúsculas y en gris, como las etiquetas de los ajustes de iOS. Las
+   versalitas con tracking se leían como un formulario de otra plataforma. */
 .field label {
   color: var(--text-muted);
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
-  font-weight: 600;
-  font-size: 11px;
+  font-weight: 500;
+  font-size: 13px;
 }
 
-.field input {
-  transition: border-color 0.15s;
-  border: 2px solid var(--border);
-  background: var(--bg);
-  border-radius: 10px;
+/* El relleno aclara, no oscurece: un campo más negro que el panel de cristal
+   que lo rodea es lo que hacía ver una caja dentro de otra. */
+.field input,
+.field select {
+  transition: border-color var(--dur-sm), background var(--dur-sm);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  background: var(--fill);
   color: var(--text);
+  min-height: 46px;
   font: inherit;
-  padding: 11px;
+  padding: 12px;
   width: 100%;
 }
 
-.field input:focus {
+.field input:focus,
+.field select:focus {
   border-color: var(--accent);
+  background: var(--fill-strong);
   outline: none;
 }
 
-.field input:disabled {
+.field input:disabled,
+.field select:disabled {
   color: var(--text-muted);
-  background: var(--surface);
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .field-note { color: var(--text-muted); font-size: 12px; }
 
 .form-error {
-  border: 1px solid var(--danger);
+  border: 1px solid rgba(255, 138, 138, 0.4);
+  border-radius: var(--r-md);
   background: var(--danger-bg);
   color: var(--danger);
-  border-radius: 10px;
   margin-bottom: 12px;
-  line-height: 1.4;
+  line-height: 1.45;
   padding: 10px;
   font-size: 13px;
 }
 
 /* --------------------------------------------------------- datos de peer */
 
+/* Lista agrupada: una sola caja con relleno, sin marco, y las filas separadas
+   por un pelo de línea que arranca donde arranca el texto. Antes cada lista
+   era una tarjeta con borde dentro de un panel que ya tenía borde. */
 .data-list {
+  background: var(--surface-2);
+  border-radius: var(--r-md);
   flex-direction: column;
   list-style: none;
-  padding: 0;
+  overflow: hidden;
   display: flex;
+  padding: 0;
   margin: 0;
-  gap: 10px;
 }
 
 .data-row {
   justify-content: space-between;
   align-items: baseline;
+  padding: 11px 14px;
+  position: relative;
   display: flex;
-  gap: 12px;
+  gap: 14px;
+}
+
+.data-row + .data-row::before {
+  background: var(--border);
+  position: absolute;
+  content: '';
+  height: 1px;
+  left: 14px;
+  right: 0;
+  top: 0;
 }
 
 .data-label {
   color: var(--text-muted);
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
   flex-shrink: 0;
-  font-weight: 600;
-  font-size: 11px;
+  font-size: 15px;
 }
 
 .data-value {
-  color: var(--text-h);
+  font-variant-numeric: tabular-nums;
   word-break: break-word;
+  color: var(--text-h);
   text-align: right;
-  font-weight: 500;
-  font-size: 14px;
+  font-size: 15px;
 }
 
-.data-value a { color: var(--accent); }
+/* Sin subrayado: el acento ya dice que se puede tocar, y el subrayado
+   parte los dígitos del teléfono. */
+.data-value a {
+  text-decoration: none;
+  color: var(--accent);
+}
+
+.data-value a:hover { text-decoration: underline; }
+
+/* ------------------------------------------------------------- comunidad */
+
+/* Todo sale de --c, que el componente pone en línea. El texto nunca usa el
+   color crudo: Spirita y Pasio no llegan a 4.5:1 sobre el grafito, así que
+   se aclaran con color-mix. Al 56% la peor de las siete (Spirita) queda en
+   5.1:1 sobre su propio pill, y las claras casi no se mueven. */
+.community-pill {
+  background: color-mix(in oklab, var(--c) 16%, transparent);
+  border: 1px solid color-mix(in oklab, var(--c) 34%, transparent);
+  color: color-mix(in oklab, var(--c) 56%, white);
+  border-radius: var(--r-full);
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  padding: 2px 8px;
+  font-weight: 600;
+  flex-shrink: 0;
+  font-size: 10px;
+}
+
+/* Sin comunidad el pill no se pinta y no ocupa lugar. */
+.community-pill:empty { display: none; }
 
 /* 430px — large phones */
 @media (min-width: 430px) {
-  .section-title { font-size: 18px; }
+  .section-title { font-size: 16px; }
+  .community-pill { font-size: 11px; }
   .empty-state { font-size: 14px; }
   .view-pad { padding: 18px 20px; }
-  .data-value { font-size: 15px; }
   .btn-small { font-size: 14px; }
   .hint { font-size: 14px; }
-  .btn { font-size: 16px; }
 }
 
 /* 768px — tablets */
 @media (min-width: 768px) {
-  .section-title { font-size: 20px; }
+  .section-title { font-size: 17px; }
   .empty-state { font-size: 15px; }
+  .data-row { padding: 12px 16px; }
   .view-pad { padding: 24px; }
+  .data-label,
   .data-value { font-size: 16px; }
   .hint { font-size: 15px; }
   .btn-row { flex-direction: row; }
@@ -257,7 +321,7 @@
 
 /* 1024px — desktop */
 @media (min-width: 1024px) {
-  .section-title { font-size: 22px; }
+  .section-title { font-size: 18px; }
   .view-pad { padding: 28px 32px; }
   .hint { font-size: 16px; }
 }

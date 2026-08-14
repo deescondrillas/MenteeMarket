@@ -1,8 +1,10 @@
-/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+/* v3.0.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code */
 
 .market-search {
+  backdrop-filter: blur(20px) saturate(1.4);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
   border-bottom: 1px solid var(--border);
-  background: var(--surface);
+  background: rgba(14, 15, 18, 0.78);
   flex-direction: column;
   padding-bottom: 12px;
   padding-top: 12px;
@@ -13,31 +15,47 @@
   top: 0;
 }
 
-/* Selector de columna: solo hace falta cuando las dos no caben. */
-.market-switch {
-  border: 2px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg);
-  padding: 3px;
+/* Control segmentado. La pista no lleva borde y la pastilla tampoco: la
+   diferencia la hace el relleno, que se aclara. Y la geometría no cambia al
+   elegir —mismo padding siempre—, así que el texto no se mueve 1px.
+   El radio de la pastilla es el de la pista menos su padding: 14 − 2 = 12. */
+.market-switch,
+.market-kind {
+  border-radius: var(--r-md);
+  background: var(--fill);
+  padding: 2px;
   display: flex;
-  gap: 3px;
+  gap: 2px;
 }
 
-.market-switch-btn {
-  transition: background 0.15s, color 0.15s;
+.market-switch-btn,
+.market-kind-btn {
+  transition: background var(--dur-sm) var(--ease-apple), color var(--dur-sm) var(--ease-apple);
   color: var(--text-muted);
-  border-radius: 8px;
+  border-radius: 12px;
   font-weight: 600;
-  font-size: 13px;
   cursor: pointer;
-  padding: 8px;
   flex: 1 1 0;
 }
 
-.market-switch-btn.active {
-  background: var(--accent-bg);
-  color: var(--accent);
+.market-switch-btn.active,
+.market-kind-btn.active {
+  background: var(--fill-strong);
+  color: var(--text-h);
 }
+
+/* Selector de columna: solo hace falta cuando las dos no caben. */
+.market-switch-btn {
+  font-size: 13px;
+  padding: 8px;
+}
+
+.market-kind-btn {
+  font-size: 14px;
+  padding: 10px;
+}
+
+.market-kind { margin: 14px 0 18px; }
 
 .market-cols {
   align-items: start;
@@ -54,9 +72,10 @@
 }
 
 .market-count {
+  font-variant-numeric: tabular-nums;
+  border-radius: var(--r-full);
   background: var(--accent-bg);
   color: var(--accent);
-  border-radius: 10px;
   padding: 1px 8px;
   font-weight: 700;
   flex-shrink: 0;
@@ -80,34 +99,6 @@
 .market-nothing strong { color: var(--text-h); }
 .market-nothing-actions { margin-top: 12px; }
 
-.market-kind {
-  border: 2px solid var(--border);
-  margin: 14px 0 18px;
-  border-radius: 10px;
-  background: var(--bg);
-  padding: 3px;
-  display: flex;
-  gap: 3px;
-}
-
-.market-kind-btn {
-  transition: background 0.15s, color 0.15s;
-  color: var(--text-muted);
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 14px;
-  cursor: pointer;
-  padding: 10px;
-  flex: 1 1 0;
-}
-
-.market-kind-btn.active {
-  background: var(--accent-bg);
-  color: var(--accent);
-}
-
-.fab--new { background: var(--accent); color: #FFFFFF; }
-
 /* Debajo de 430px las dos columnas no caben: se muestra una a la vez. */
 @media (max-width: 429px) {
   .market-col.is-hidden { display: none; }
@@ -118,7 +109,6 @@
   .market-switch { display: none; }
   .market-cols { grid-template-columns: 1fr 1fr; }
   .market-search { padding-bottom: 14px; padding-top: 14px; }
-  .market-switch-btn { font-size: 14px; }
   .market-count { font-size: 13px; }
 }
 

@@ -1,17 +1,7 @@
-/* v1.0.0 | 2026-08-13 | Franco De Escondrillas · ft Claude Code */
+/* v2.0.0 | 2026-08-14 | Franco De Escondrillas · ft Claude Code */
 
-.btn-small-danger {
-  border-color: var(--danger);
-  background: var(--danger-bg);
-  color: var(--danger);
-}
-
-.btn-small-danger:hover { border-color: var(--danger); opacity: 0.85; }
-
-/* 430px — large phones */
-@media (min-width: 430px) {
-  .btn-small-danger { font-size: 14px; }
-}
+/* .btn-small-danger vive en theme.css: aquí solo el aire que necesita a los
+   anchos grandes. */
 
 /* 768px — tablets */
 @media (min-width: 768px) {
